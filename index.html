@@ -22,16 +22,6 @@
 
         iframe { width: 100%; height: 100%; border: none; }
 
-        .share-video-watermark { display: none; position: absolute; top: 24%; left: 50%; transform: translate(-50%, -50%); font-family: 'Outfit', 'Poppins', sans-serif; color: rgba(255, 255, 255, 0.34); font-size: 0.92rem; font-weight: 500; letter-spacing: 1.4px; white-space: nowrap; pointer-events: none; user-select: none; z-index: 25; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
-        body.share-mode .share-video-watermark { display: block; }
-        .video-container:fullscreen .share-video-watermark,
-        .video-container:-webkit-full-screen .share-video-watermark,
-        .video-container:-moz-full-screen .share-video-watermark,
-        .video-container.pseudo-fullscreen .share-video-watermark { display: block; top: 18%; left: 50%; transform: translate(-50%, -50%); font-size: 1.25rem; letter-spacing: 1.8px; color: rgba(255, 255, 255, 0.32); z-index: 999999; }
-
-        .video-container.pseudo-fullscreen { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; aspect-ratio: auto !important; border-radius: 0 !important; border: none !important; z-index: 99990 !important; background: #000 !important; }
-        .video-container.pseudo-fullscreen iframe { width: 100% !important; height: 100% !important; }
-
         .premium-banner-box { width: 100%; max-width: 950px; margin: 0 auto; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #0f172a; border-radius: 10px; border: 1px solid #1e293b; box-sizing: border-box; }
         .banner-left { display: flex; flex-direction: column; min-width: 0; flex: 1; }
         .banner-brand { font-size: 1.05rem; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -94,8 +84,7 @@
     <div class="main-container">
         <div class="player-section">
             <div id="videoContainer" class="video-container">
-                <span class="share-video-watermark">CricketLIVE! Official</span>
-                <iframe id="player" src="https://sonucdn-v2.pages.dev/star?id=E1HD" allow="autoplay; encrypted-media; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+                <iframe id="player" src="https://giotv-6op.pages.dev/pind?id=1106" allow="autoplay; encrypted-media; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
             </div>
         </div>
 
@@ -119,14 +108,6 @@
                 <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 11.944.01c3.172.001 6.155 1.233 8.391 3.474 2.236 2.24 3.466 5.227 3.464 8.397-.004 6.548-5.34 11.887-11.885 11.887-2.008-.002-3.98-.51-5.732-1.472L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.747 1.451 5.436 0 9.86-4.413 9.863-9.83.001-2.624-1.023-5.09-2.885-6.951C16.452 1.961 13.991.937 11.439.937-5.438 0-9.863 4.414-9.866 9.831-.001 1.673.456 3.305 1.32 4.743L1.873 21.6l6.302-1.647zM17.13 14.15c-.31-.156-1.833-.905-2.115-1.008-.282-.103-.489-.156-.69.156-.202.312-.781 1.008-.957 1.213-.177.206-.353.23-.663.075-.312-.156-1.316-.486-2.507-1.548-.927-.827-1.553-1.849-1.735-2.16-.182-.312-.02-.48.136-.635.141-.14.312-.363.468-.546.156-.182.208-.312.312-.52.104-.207.052-.39-.026-.546-.078-.156-.69-1.662-.946-2.277-.25-.6-.525-.518-.72-.528l-.615-.01c-.213 0-.56.08-.854.4-.294.32-1.123 1.101-1.123 2.686 0 1.585 1.153 3.118 1.313 3.326.16.207 2.27 3.466 5.497 4.864.768.332 1.367.53 1.834.679.773.245 1.477.21 2.035.127.62-.093 1.833-.75 2.09-1.473.256-.723.256-1.343.18-1.473-.076-.13-.283-.207-.593-.364z"/></svg>
                 Share Stream to WhatsApp
             </button>
-            <button type="button" class="btn-reload-icon" id="shareFullscreenBtn" onclick="toggleShareFullscreen()" title="Full Screen" aria-label="Full Screen">
-                <svg viewBox="0 0 24 24">
-                    <polyline points="15 3 21 3 21 9"></polyline>
-                    <polyline points="9 21 3 21 3 15"></polyline>
-                    <line x1="21" y1="3" x2="14" y2="10"></line>
-                    <line x1="3" y1="21" x2="10" y2="14"></line>
-                </svg>
-            </button>
             <button type="button" class="btn-reload-icon" id="shareReloadBtn" onclick="reloadShareStream()" title="Reload Stream" aria-label="Reload Stream">
                 <svg viewBox="0 0 24 24">
                     <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
@@ -136,18 +117,18 @@
         </div>
 
         <div class="channel-list">
-            <button class="channel-btn active" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=E1HD', 'ss1_hd', this)">SS 1 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=H1HD', 'ss1_hd_h', this)">SS 1 HD Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/pind?id=362', 'ss1_sd_h', this)">SS 1 SD Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=E2HD', 'ss_2_hd', this)">SS 2 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=E2SD', 'ss_2_sd', this)">SS 2 SD</button>
-            <button class="channel-btn" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=H2HD', 'ss_2_hd_hindi', this)">SS 2 HD Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=H2SD', 'ss_2_sd_hindi', this)">SS 2 SD Hindi</button>
+            <button class="channel-btn active" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1106', 'ss1_hd', this)">SS 1 HD</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1108', 'ss1_hd_h', this)">SS 1 HD Hindi</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=362', 'ss1_sd_h', this)">SS 1 SD Hindi</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1109', 'ss_2_hd', this)">SS 2 HD</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1141', 'ss_2_sd', this)">SS 2 SD</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1984', 'ss_2_hd_hindi', this)">SS 2 HD Hindi</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1985', 'ss_2_sd_hindi', this)">SS 2 SD Hindi</button>
             <button class="channel-btn" onclick="loadCh('https://livedekhoo.pages.dev/Prime', 'sl_eng', this)">SL Eng</button>
             <button class="channel-btn" onclick="loadCh('https://cinehindi.pages.dev/', 'sl_hindi', this)">SL Hindi</button>
             <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=STEN3', 'sl_3_hindi', this)">SL 3 Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://cricket-yoddha-jiotv.vercel.app/?id=1984', 'ss_3', this)">SS 3</button>
-            <button class="channel-btn" onclick="loadCh('https://sonucdn-v3.pages.dev/star?id=E1SD', 'ss_1_sd', this)">SS 1 SD</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1389', 'ss_3', this)">SS 3</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1142', 'ss_1_sd', this)">SS 1 SD</button>
             <button class="channel-btn" onclick="loadCh('https://cricket-yoddha-jiotv.vercel.app/?id=1109', 'ss3_new', this)">SS 3 New</button>
             <button class="channel-btn" onclick="loadCh('https://allinonereborn2.online/sony/ptest1.html?id=sony-ten-1-hd', 'ten1_hd', this)">Sony Ten 1 HD</button>
             <button class="channel-btn" onclick="loadCh('https://cricket-live-official.vercel.app/?ch=cricbuzz_1', 'ten2_hd', this)">Sony Ten 2 HD</button>
@@ -155,7 +136,7 @@
             <button class="channel-btn" onclick="loadCh('https://tvgo.wapka.site/?id=1294', 'ten4_hd', this)">Sony Ten 4</button>
             <button class="channel-btn" onclick="loadCh('https://ollinone.pages.dev/willo', 'smax_hd', this)">Sony Max HD</button>
             <button class="channel-btn" onclick="loadCh('https://allinonereborn2.online/sony/ptest1.html?id=sony-ten-5-hd', 'ten5_hd', this)">Sony Ten 5</button>
-            <button class="channel-btn" onclick="loadCh('https://khel-box.github.io/Wlo', 'willow', this)">Willow Sports</button>
+            <button class="channel-btn" onclick="loadCh('https://sportlink10-ajp.pages.dev/w?id=B0HQV2TGPS', 'willow', this)">Willow Sports</button>
             <button class="channel-btn" onclick="loadCh('https://livedekhoo.pages.dev/Fox2', 'willow_ios', this)">Willow !OS</button>
             <button class="channel-btn" onclick="loadCh('https://livedekhoo.pages.dev/Willow', 'willow_cric', this)">Willow Cricbuzz</button>
             <button class="channel-btn" onclick="loadCh('https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fotte.cache.aiv-cdn.net%2Fbom-nitro%2Flive%2Fclients%2Fdash%2Fenc%2Fmkhyo2kxny%2Fout%2Fv1%2Faefca6420f944a9482e117f315de535f%2Fcenc.mpd&name=FANCODE1+FHD&title=ILT20+Vs+ILT20&category=Cricket&kid=59410808ba6e9198106152d447b84b3b&key=06cdafdbc983147a5e19f6f3fac21e47&user_agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F149.0.0.0+Safari%2F537.36&type=mpd', 'fancode', this)">FanCode</button>
@@ -182,16 +163,16 @@
             <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=TE2SD', 'ss_2_telugu_sd', this)">SS 2 Telugu SD</button>
             <button class="channel-btn" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=TE2HD', 'ss_2_telugu_hd', this)">SS2 Telugu HD</button>
             <!-- Recently Added Channels -->
-            <button class="channel-btn" onclick="loadCh('https://new3.dotplay.cfd/dotplay/tt12004706&toekn=wNoPh6GHz16_WpA00lI_jfmjN5wzw37j8SAWk_vqZi9P2CZbncXMZQhu2ELcm2G_lTaScSqak-r68v4sQ7zcuK3EYw0sXPLq07kvbgI6OXScmIMGfIhit9mWCaUpLfDy0E1WpqBzZQLbNwvd1w6a5_S-klfOXFFJoGvWMKskbdk&season=5&episode=1&autoplay=1', 'star_sports_khel', this)">Star Sports Khel</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1998', 'star_sports_khel', this)">Star Sports Khel</button>
             <button class="channel-btn" onclick="loadCh('https://tv4wav2.pages.dev/?site=5', 'tnt_sports_3', this)">TNT Sports 3</button>
             <!-- Brand New Added Channels -->
-            <button class="channel-btn" onclick="loadCh('https://fancodee1.pages.dev/Fc/?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251072_english_hls_534c74ab7243688_1ta-di_h264%2Findex.m3u8%7CUser-Agent%3DReactNativeVideo%2F9.11.1%20(Linux%3BAndroid%2013)%20AndroidXMedia3%2F1.6.1%26Referer%3Dhttps%3A%2F%2Ffancode.com%2F', 'etpl', this)">ETPL</button>
+            <button class="channel-btn" onclick="loadCh('https://fancodee1.pages.dev/Fc/?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251075_english_hls_caea77925577668_1ta-di_h264%2Findex.m3u8%7CUser-Agent%3DReactNativeVideo%2F9.11.1%20(Linux%3BAndroid%2013)%20AndroidXMedia3%2F1.6.1%26Referer%3Dhttps%3A%2F%2Ffancode.com%2F', 'etpl', this)">ETPL</button>
             <button class="channel-btn" onclick="loadCh('https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fotte.cache.aiv-cdn.net%2Fiad-nitro%2Flive%2Fclients%2Fdash%2Fenc%2Fns4tpxmwt9%2Fout%2Fv1%2F1084d5c9a97a4c5b9f9554c88f486646%2Fcenc.mpd&name=FANCODE2+FHD&title=ILT20+Vs+ILT20&category=Cricket&kid=0e47c9f3fc42508890477a3c08bdbefa&key=f2886951de89b084ef21e4281ec20ab6&user_agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%3B+rv%3A158.0%29+Gecko%2F20100101+Firefox%2F158.0&type=mpd', 't_pro_live', this)">T Pro Live</button>
-            <button class="channel-btn" onclick="loadCh('https://sportlink10-ajp.pages.dev/w?id=B0HRS7BRWY', 'pk_sports', this)">PK Sports</button>
+            <button class="channel-btn" onclick="loadCh('https://willow-cricket-by-cinearena.pages.dev/?id=B0HQV2TGPS', 'pk_sports', this)">PK Sports</button>
             <button class="channel-btn" onclick="loadCh('https://matcheslinkz.pages.dev/adfree?id=B0HRS7BRWY', 'a_sports', this)">A Sports</button>
             <!-- Requested New Channels -->
-            <button class="channel-btn" onclick="loadCh('https://new3.dotplay.cfd/dotplay/tt12004706&toekn=wNoPh6GHz16_WpA00lI_jfmjN5wzw37j8SAWk_vqZi9P2CZbncXMZQhu2ELcm2G_lTaScSqak-r68v4sQ7zcuK3EYw0sXPLq07kvbgI6OXScmIMGfIhit9mWCaUpLfDy0E1WpqBzZQLbNwvd1w6a5_S-klfOXFFJoGvWMKskbdk&season=5&episode=6&autoplay=1', 'euro_sport_sd', this)">Euro Sport SD</button>
-            <button class="channel-btn" onclick="loadCh('https://new3.dotplay.cfd/dotplay/tt12004706&toekn=wNoPh6GHz16_WpA00lI_jfmjN5wzw37j8SAWk_vqZi9P2CZbncXMZQhu2ELcm2G_lTaScSqak-r68v4sQ7zcuK3EYw0sXPLq07kvbgI6OXScmIMGfIhit9mWCaUpLfDy0E1WpqBzZQLbNwvd1w6a5_S-klfOXFFJoGvWMKskbdk&season=5&episode=7&autoplay=1', 'euro_sport_hd', this)">Euro Sport HD</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1294', 'euro_sport_sd', this)">Euro Sport SD</button>
+            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=875', 'euro_sport_hd', this)">Euro Sport HD</button>
             <button class="channel-btn" onclick="loadCh('https://new3.dotplay.cfd/dotplay/tt12004706&toekn=wNoPh6GHz16_WpA00lI_jfmjN5wzw37j8SAWk_vqZi9P2CZbncXMZQhu2ELcm2G_lTaScSqak-r68v4sQ7zcuK3EYw0sXPLq07kvbgI6OXScmIMGfIhit9mWCaUpLfDy0E1WpqBzZQLbNwvd1w6a5_S-klfOXFFJoGvWMKskbdk&season=5&episode=8&autoplay=1', 'dd_sports', this)">DD Sports</button>
         </div>
     </div>
@@ -213,18 +194,18 @@
 
     <script>
         const channelMap = {
-            'ss1_hd': 'https://sonucdn-v2.pages.dev/star?id=E1HD',
-            'ss1_hd_h': 'https://sonucdn-v2.pages.dev/star?id=H1HD',
-            'ss1_sd_h': 'https://jioforcine.pages.dev/pind?id=362',
-            'ss_2_hd': 'https://sonucdn-v2.pages.dev/star?id=E2HD',
-            'ss_2_sd': 'https://sonucdn-v2.pages.dev/star?id=E2SD',
-            'ss_2_hd_hindi': 'https://sonucdn-v2.pages.dev/star?id=H2HD',
-            'ss_2_sd_hindi': 'https://sonucdn-v2.pages.dev/star?id=H2SD',
+            'ss1_hd': 'https://giotv-6op.pages.dev/pind?id=1106',
+            'ss1_hd_h': 'https://giotv-6op.pages.dev/pind?id=1108',
+            'ss1_sd_h': 'https://giotv-6op.pages.dev/pind?id=362',
+            'ss_2_hd': 'https://giotv-6op.pages.dev/pind?id=1109',
+            'ss_2_sd': 'https://giotv-6op.pages.dev/pind?id=1141',
+            'ss_2_hd_hindi': 'https://giotv-6op.pages.dev/pind?id=1984',
+            'ss_2_sd_hindi': 'https://giotv-6op.pages.dev/pind?id=1985',
             'sl_eng': 'https://livedekhoo.pages.dev/Prime',
             'sl_hindi': 'https://cinehindi.pages.dev/',
             'sl_3_hindi': 'https://jioforcine.pages.dev/?id=STEN3',
-            'ss_3': 'https://cricket-yoddha-jiotv.vercel.app/?id=1984',
-            'ss_1_sd': 'https://sonucdn-v3.pages.dev/star?id=E1SD',
+            'ss_3': 'https://giotv-6op.pages.dev/pind?id=1389',
+            'ss_1_sd': 'https://giotv-6op.pages.dev/pind?id=1142',
             'ss3_new': 'https://cricket-yoddha-jiotv.vercel.app/?id=1109',
             'ten1_hd': 'https://allinonereborn2.online/sony/ptest1.html?id=sony-ten-1-hd',
             'ten2_hd': 'https://cricket-live-official.vercel.app/?ch=cricbuzz_1',
@@ -232,7 +213,7 @@
             'ten4_hd': 'https://tvgo.wapka.site/?id=1294',
             'smax_hd': 'https://ollinone.pages.dev/willo',
             'ten5_hd': 'https://allinonereborn2.online/sony/ptest1.html?id=sony-ten-5-hd',
-            'willow': 'https://khel-box.github.io/Wlo',
+            'willow': 'https://sportlink10-ajp.pages.dev/w?id=B0HQV2TGPS',
             'willow_ios': 'https://livedekhoo.pages.dev/Fox2',
             'willow_cric': 'https://livedekhoo.pages.dev/Willow',
             'fancode': 'https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fotte.cache.aiv-cdn.net%2Fbom-nitro%2Flive%2Fclients%2Fdash%2Fenc%2Fmkhyo2kxny%2Fout%2Fv1%2Faefca6420f944a9482e117f315de535f%2Fcenc.mpd&name=FANCODE1+FHD&title=ILT20+Vs+ILT20&category=Cricket&kid=59410808ba6e9198106152d447b84b3b&key=06cdafdbc983147a5e19f6f3fac21e47&user_agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F149.0.0.0+Safari%2F537.36&type=mpd',
@@ -257,14 +238,14 @@
             'ss_2_tamil_hd': 'https://sonucdn-v2.pages.dev/star?id=S2HD',
             'ss_2_telugu_sd': 'https://jioforcine.pages.dev/?id=TE2SD',
             'ss_2_telugu_hd': 'https://sonucdn-v2.pages.dev/star?id=TE2HD',
-            'star_sports_khel': 'https://new3.dotplay.cfd/dotplay/tt12004706&toekn=wNoPh6GHz16_WpA00lI_jfmjN5wzw37j8SAWk_vqZi9P2CZbncXMZQhu2ELcm2G_lTaScSqak-r68v4sQ7zcuK3EYw0sXPLq07kvbgI6OXScmIMGfIhit9mWCaUpLfDy0E1WpqBzZQLbNwvd1w6a5_S-klfOXFFJoGvWMKskbdk&season=5&episode=1&autoplay=1',
+            'star_sports_khel': 'https://giotv-6op.pages.dev/pind?id=1998',
             'tnt_sports_3': 'https://tv4wav2.pages.dev/?site=5',
-            'etpl': 'https://fancodee1.pages.dev/Fc/?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251072_english_hls_534c74ab7243688_1ta-di_h264%2Findex.m3u8%7CUser-Agent%3DReactNativeVideo%2F9.11.1%20(Linux%3BAndroid%2013)%20AndroidXMedia3%2F1.6.1%26Referer%3Dhttps%3A%2F%2Ffancode.com%2F',
+            'etpl': 'https://fancodee1.pages.dev/Fc/?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251075_english_hls_caea77925577668_1ta-di_h264%2Findex.m3u8%7CUser-Agent%3DReactNativeVideo%2F9.11.1%20(Linux%3BAndroid%2013)%20AndroidXMedia3%2F1.6.1%26Referer%3Dhttps%3A%2F%2Ffancode.com%2F',
             't_pro_live': 'https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fotte.cache.aiv-cdn.net%2Fiad-nitro%2Flive%2Fclients%2Fdash%2Fenc%2Fns4tpxmwt9%2Fout%2Fv1%2F1084d5c9a97a4c5b9f9554c88f486646%2Fcenc.mpd&name=FANCODE2+FHD&title=ILT20+Vs+ILT20&category=Cricket&kid=0e47c9f3fc42508890477a3c08bdbefa&key=f2886951de89b084ef21e4281ec20ab6&user_agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%3B+rv%3A158.0%29+Gecko%2F20100101+Firefox%2F158.0&type=mpd',
-            'pk_sports': 'https://sportlink10-ajp.pages.dev/w?id=B0HRS7BRWY',
+            'pk_sports': 'https://willow-cricket-by-cinearena.pages.dev/?id=B0HQV2TGPS',
             'a_sports': 'https://matcheslinkz.pages.dev/adfree?id=B0HRS7BRWY',
-            'euro_sport_sd': 'https://new3.dotplay.cfd/dotplay/tt12004706&toekn=wNoPh6GHz16_WpA00lI_jfmjN5wzw37j8SAWk_vqZi9P2CZbncXMZQhu2ELcm2G_lTaScSqak-r68v4sQ7zcuK3EYw0sXPLq07kvbgI6OXScmIMGfIhit9mWCaUpLfDy0E1WpqBzZQLbNwvd1w6a5_S-klfOXFFJoGvWMKskbdk&season=5&episode=6&autoplay=1',
-            'euro_sport_hd': 'https://new3.dotplay.cfd/dotplay/tt12004706&toekn=wNoPh6GHz16_WpA00lI_jfmjN5wzw37j8SAWk_vqZi9P2CZbncXMZQhu2ELcm2G_lTaScSqak-r68v4sQ7zcuK3EYw0sXPLq07kvbgI6OXScmIMGfIhit9mWCaUpLfDy0E1WpqBzZQLbNwvd1w6a5_S-klfOXFFJoGvWMKskbdk&season=5&episode=7&autoplay=1',
+            'euro_sport_sd': 'https://giotv-6op.pages.dev/pind?id=1294',
+            'euro_sport_hd': 'https://giotv-6op.pages.dev/pind?id=875',
             'dd_sports': 'https://new3.dotplay.cfd/dotplay/tt12004706&toekn=wNoPh6GHz16_WpA00lI_jfmjN5wzw37j8SAWk_vqZi9P2CZbncXMZQhu2ELcm2G_lTaScSqak-r68v4sQ7zcuK3EYw0sXPLq07kvbgI6OXScmIMGfIhit9mWCaUpLfDy0E1WpqBzZQLbNwvd1w6a5_S-klfOXFFJoGvWMKskbdk&season=5&episode=8&autoplay=1'
         };
 
@@ -316,38 +297,6 @@
             }
             player.src = '';
             setTimeout(() => { player.src = currentUrl; }, 50);
-        }
-
-        function toggleShareFullscreen() {
-            const isPseudo = videoContainer.classList.contains('pseudo-fullscreen');
-            const isNative = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullscreenElement);
-
-            if (isPseudo) {
-                videoContainer.classList.remove('pseudo-fullscreen');
-                if (screen.orientation && screen.orientation.unlock) {
-                    screen.orientation.unlock();
-                }
-                return;
-            }
-
-            if (isNative) {
-                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
-                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-                else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
-                return;
-            }
-
-            const req = videoContainer.requestFullscreen || videoContainer.webkitRequestFullscreen || videoContainer.mozRequestFullScreen;
-            if (req) {
-                const promise = req.call(videoContainer);
-                if (promise && typeof promise.catch === 'function') {
-                    promise.catch(() => {
-                        videoContainer.classList.add('pseudo-fullscreen');
-                    });
-                }
-            } else {
-                videoContainer.classList.add('pseudo-fullscreen');
-            }
         }
 
         function copyLink() {
