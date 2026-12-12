@@ -22,6 +22,12 @@
 
         iframe { width: 100%; height: 100%; border: none; }
 
+        .share-video-watermark { display: none; position: absolute; top: 12px; left: 14px; color: rgba(255, 255, 255, 0.28); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.8px; pointer-events: none; user-select: none; z-index: 25; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+        body.share-mode .share-video-watermark { display: block; }
+        .video-container:fullscreen .share-video-watermark,
+        .video-container:-webkit-full-screen .share-video-watermark,
+        .video-container:-moz-full-screen .share-video-watermark { display: block; font-size: 1.05rem; top: 20px; left: 24px; color: rgba(255, 255, 255, 0.26); }
+
         .premium-banner-box { width: 100%; max-width: 950px; margin: 0 auto; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #0f172a; border-radius: 10px; border: 1px solid #1e293b; box-sizing: border-box; }
         .banner-left { display: flex; flex-direction: column; min-width: 0; flex: 1; }
         .banner-brand { font-size: 1.05rem; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -84,6 +90,7 @@
     <div class="main-container">
         <div class="player-section">
             <div id="videoContainer" class="video-container">
+                <span class="share-video-watermark">CricketLIVE! Official</span>
                 <iframe id="player" src="https://sonucdn-v2.pages.dev/star?id=E1HD" allow="autoplay; encrypted-media; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
             </div>
         </div>
