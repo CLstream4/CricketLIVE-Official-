@@ -404,35 +404,8 @@
       const pipBtn = document.getElementById("pipBtn");
       const fsBtn = document.getElementById("fsBtn");
 
-      const ALLOWED_IFRAME_ORIGINS = new Set([
-        "https://mktv.pages.dev",
-        "https://cricket-live-official.vercel.app"
-      ]);
-
       function isIframeAllowed() {
-        if (window.self === window.top) {
-          return true;
-        }
-
-        const originsToCheck = [];
-
-        if (document.referrer) {
-          try {
-            originsToCheck.push(new URL(document.referrer).origin);
-          } catch (_) {}
-        }
-
-        if (window.location && window.location.ancestorOrigins && window.location.ancestorOrigins.length > 0) {
-          for (let i = 0; i < window.location.ancestorOrigins.length; i++) {
-            originsToCheck.push(window.location.ancestorOrigins[i]);
-          }
-        }
-
-        if (originsToCheck.length === 0) {
-          return true;
-        }
-
-        return originsToCheck.some((origin) => ALLOWED_IFRAME_ORIGINS.has(origin));
+        return true;
       }
 
       function extractRawUrlParam() {
