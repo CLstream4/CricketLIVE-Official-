@@ -1,332 +1,908 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CricketLIVE! Official</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background-color: #080c14; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CricketLIVE! Official</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .top-header { padding: 14px; text-align: center; background: #0f172a; border-bottom: 2px solid #1e293b; z-index: 100; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); }
-        .brand-name { font-family: 'Outfit', 'Poppins', sans-serif; font-size: 1.32rem; font-weight: 600; letter-spacing: 1.6px; background: linear-gradient(135deg, #38bdf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-        .main-container { flex: 1; display: flex; flex-direction: column; overflow-y: auto; width: 100%; }
+    .player-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      overflow: hidden;
+    }
 
-        .player-section { width: 100%; max-width: 950px; margin: 0 auto; padding: 12px; transition: all 0.3s ease; }
-        .video-container { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; border: 3px solid #1e293b; box-shadow: 0 15px 35px rgba(0,0,0,0.7); position: relative; }
-        
-        body.share-mode .video-container.willow-ios-mode { display: flex !important; align-items: center !important; justify-content: center !important; }
-        body.share-mode .video-container.willow-ios-mode iframe { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scale(1);
+      transform-origin: center center;
+      transition: transform 0.22s ease, object-fit 0.22s ease;
+      background: #000;
+      display: block;
+    }
 
-        iframe { width: 100%; height: 100%; border: none; }
+    video.mode-fit {
+      object-fit: contain;
+      transform: scale(1);
+    }
 
-        .premium-banner-box { width: 100%; max-width: 950px; margin: 0 auto; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #0f172a; border-radius: 10px; border: 1px solid #1e293b; box-sizing: border-box; }
-        .banner-left { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-        .banner-brand { font-size: 1.05rem; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .banner-sub { font-size: 0.65rem; color: #64748b; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        
-        .btn-whatsapp-banner { background: #0284c7; color: #ffffff; text-decoration: none; padding: 8px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); white-space: nowrap; flex-shrink: 0; transition: 0.2s; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-        .btn-whatsapp-banner svg { width: 16px; height: 16px; fill: #ffffff; flex-shrink: 0; }
-        .btn-whatsapp-banner:hover { background: #0ea5e9; }
+    video.mode-fill {
+      object-fit: fill;
+      transform: scale(1);
+    }
 
-        .controls { width: 100%; max-width: 950px; margin: 0 auto; padding: 8px 12px; }
-        .btn-copy { width: 100%; padding: 12px; background: #1e293b; border: 1px solid #334155; color: #38bdf8; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
-        .btn-copy:hover { background: #334155; }
+    video.mode-zoom {
+      object-fit: contain;
+      transform: scale(1.25);
+    }
 
-        .channel-list { width: 100%; max-width: 950px; margin: 0 auto; padding: 8px 12px 25px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 40vh; overflow-y: auto; }
-        .channel-list::-webkit-scrollbar { width: 6px; }
-        .channel-list::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
-        .channel-list::-webkit-scrollbar-thumb { background: #0284c7; border-radius: 4px; }
-        
-        .channel-btn { padding: 14px; background: #1e293b; border: 1px solid transparent; color: #fff; border-radius: 8px; cursor: pointer; font-size: 0.95rem; text-align: center; font-weight: 600; transition: 0.2s; }
-        .channel-btn.active { background: #0284c7; border-color: #0ea5e9; box-shadow: 0 0 12px rgba(2, 132, 199, 0.4); }
+    .player-stage:fullscreen,
+    .player-stage:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+    }
 
-        .popup-overlay { position: fixed; inset: 0; background: rgba(4, 6, 10, 0.9); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 99999; visibility: hidden; opacity: 0; transition: 0.3s; }
-        .popup-overlay.show { visibility: visible; opacity: 1; }
-        .popup-box { background: #111726; padding: 30px 25px; border-radius: 20px; width: 90%; max-width: 380px; text-align: center; border: 1px solid #1e293b; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
-        .popup-icon-container { width: 65px; height: 65px; background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; border: 1px solid #2d3748; }
-        .popup-icon-container svg { width: 35px; height: 35px; fill: #25D366; }
-        .popup-divider { width: 40px; height: 3px; background: #ef4444; margin: -5px auto 15px auto; border-radius: 2px; }
-        .popup-box h3 { font-size: 1.4rem; font-weight: 300; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; background: linear-gradient(135deg, #38bdf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
-        .popup-box p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; margin-bottom: 25px; }
-        .popup-actions { display: flex; flex-direction: column; gap: 10px; }
-        .btn-action { display: block; width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: 600; font-size: 0.95rem; cursor: pointer; text-decoration: none; color: #fff; text-align: center; }
-        .btn-join { background: #25d366; }
-        .btn-stream { background: #0284c7; }
+    .player-stage:fullscreen video,
+    .player-stage:-webkit-full-screen video,
+    video:fullscreen,
+    video:-webkit-full-screen {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+    }
 
-        body.share-mode .channel-list, 
-        body.share-mode .controls { display: none !important; }
-        body.share-mode .player-section { max-width: 1000px; height: 54vh !important; min-height: 280px !important; padding: 12px 12px; }
-        body.share-mode .video-container { height: 100% !important; aspect-ratio: auto !important; display: flex; align-items: center; justify-content: center; }
-        body.share-mode .video-container iframe { width: 100%; height: 100%; object-fit: contain; }
-        body.share-mode .banner-sub { font-size: 0.58rem; letter-spacing: 0.25px; color: #94a3b8; }
-        body.share-mode .btn-whatsapp-banner { background: #0369a1; border: 1px solid rgba(255, 255, 255, 0.16); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
-        body.share-mode .premium-banner-box { max-width: 950px; margin: 5px auto 16px auto; }
+    /* Light text over video frame just above ADKR score area (no border/circle/shadow) */
+    .brand-watermark {
+      position: fixed;
+      left: 16px;
+      top: 16px;
+      z-index: 30;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      font-family: "Syne", "Plus Jakarta Sans", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: rgba(255, 255, 255, 0.42);
+      text-shadow: none;
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.2s ease;
+    }
 
-        .share-mode-wa-btn { display: none; width: 100%; max-width: 950px; margin: 0 auto; padding: 0 12px 25px 12px; text-align: center; }
-        body.share-mode .share-mode-wa-btn { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-        .btn-wa-share-large { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-width: 220px; padding: 11px 22px; background: #16a34a; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 25px; font-weight: 600; font-size: 0.9rem; letter-spacing: 0.4px; cursor: pointer; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3); transition: all 0.25s ease; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
-        .btn-wa-share-large:hover { background: #15803d; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(22, 163, 74, 0.38); }
-        .btn-wa-share-large svg { width: 18px; height: 18px; fill: #ffffff; flex-shrink: 0; }
+    .player-stage:fullscreen .brand-watermark,
+    .player-stage:-webkit-full-screen .brand-watermark {
+      position: fixed;
+      z-index: 2147483646;
+    }
 
-        .btn-reload-icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; border-radius: 50%; cursor: pointer; transition: all 0.25s ease; flex-shrink: 0; }
-        .btn-reload-icon:hover { background: #334155; color: #ffffff; }
-        .btn-reload-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.35s ease; }
-        .btn-reload-icon.spinning svg { transform: rotate(360deg); }
-    </style>
+    /* Loading Screen */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(34, 197, 94, 0.14), transparent 48%),
+        #03060c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 18px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #loader.hide {
+      opacity: 0;
+      transform: scale(0.98);
+      pointer-events: none;
+    }
+
+    .loader-ring-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: #4ade80;
+      border-right-color: rgba(74, 222, 128, 0.25);
+      animation: spinSmooth 0.9s linear infinite;
+    }
+
+    .ring-inner {
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-bottom-color: #38bdf8;
+      animation: spinReverse 1.2s linear infinite;
+    }
+
+    .ring-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 14px #4ade80;
+      animation: pulseGlow 1.1s ease-in-out infinite;
+    }
+
+    @keyframes spinSmooth {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.8); opacity: 0.7; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    .loader-msg {
+      font-family: "Syne", "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.4;
+      max-width: 320px;
+      background: linear-gradient(
+        110deg,
+        #94a3b8 0%,
+        #ffffff 35%,
+        #4ade80 50%,
+        #ffffff 65%,
+        #94a3b8 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShimmer 2.2s linear infinite, textFloat 2s ease-in-out infinite;
+    }
+
+    @keyframes textShimmer {
+      0% { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+
+    @keyframes textFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* Bottom Joined Control Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      padding: 10px 14px 12px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: opacity 0.25s ease;
+    }
+
+    .player-stage:fullscreen .bottom-bar,
+    .player-stage:-webkit-full-screen .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2147483647;
+    }
+
+    .bottom-bar.hidden-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .v-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .v-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Quality Popup Above Bottom Bar */
+    #qualityMenu {
+      position: fixed;
+      right: 14px;
+      bottom: 58px;
+      z-index: 40;
+      min-width: 164px;
+      max-height: 250px;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
+    }
+
+    .player-stage:fullscreen #qualityMenu,
+    .player-stage:-webkit-full-screen #qualityMenu {
+      position: fixed;
+      right: 14px;
+      bottom: 58px;
+      z-index: 2147483647;
+    }
+
+    #qualityMenu.open {
+      display: flex;
+    }
+
+    .q-item {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .q-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .q-item.active {
+      background: rgba(34, 197, 94, 0.22);
+      color: #4ade80;
+    }
+
+    #statusNote {
+      position: fixed;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%);
+      z-index: 35;
+      max-width: 92vw;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      text-align: center;
+    }
+
+    .player-stage:fullscreen #statusNote,
+    .player-stage:-webkit-full-screen #statusNote {
+      z-index: 2147483647;
+    }
+  </style>
 </head>
 <body>
-
-    <div class="top-header"><h1 class="brand-name">CricketLIVE! Official</h1></div>
-
-    <div class="main-container">
-        <div class="player-section">
-            <div id="videoContainer" class="video-container">
-                <iframe id="player" src="https://giotv-6op.pages.dev/pind?id=1106" allow="autoplay; encrypted-media; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
-            </div>
-        </div>
-
-        <div class="premium-banner-box">
-            <div class="banner-left">
-                <span class="banner-brand">CricketLIVE! Official</span>
-                <span class="banner-sub">Free Streams • Live Scores • Updates</span>
-            </div>
-            <a href="https://whatsapp.com/channel/0029Vb9sfuABA1eqJmiFc91q" target="_blank" class="btn-whatsapp-banner">
-                <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 11.944.01c3.172.001 6.155 1.233 8.391 3.474 2.236 2.24 3.466 5.227 3.464 8.397-.004 6.548-5.34 11.887-11.885 11.887-2.008-.002-3.98-.51-5.732-1.472L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.747 1.451 5.436 0 9.86-4.413 9.863-9.83.001-2.624-1.023-5.09-2.885-6.951C16.452 1.961 13.991.937 11.439.937-5.438 0-9.863 4.414-9.866 9.831-.001 1.673.456 3.305 1.32 4.743L1.873 21.6l6.302-1.647zM17.13 14.15c-.31-.156-1.833-.905-2.115-1.008-.282-.103-.489-.156-.69.156-.202.312-.781 1.008-.957 1.213-.177.206-.353.23-.663.075-.312-.156-1.316-.486-2.507-1.548-.927-.827-1.553-1.849-1.735-2.16-.182-.312-.02-.48.136-.635.141-.14.312-.363.468-.546.156-.182.208-.312.312-.52.104-.207.052-.39-.026-.546-.078-.156-.69-1.662-.946-2.277-.25-.6-.525-.518-.72-.528l-.615-.01c-.213 0-.56.08-.854.4-.294.32-1.123 1.101-1.123 2.686 0 1.585 1.153 3.118 1.313 3.326.16.207 2.27 3.466 5.497 4.864.768.332 1.367.53 1.834.679.773.245 1.477.21 2.035.127.62-.093 1.833-.75 2.09-1.473.256-.723.256-1.343.18-1.473-.076-.13-.283-.207-.593-.364z"/></svg>
-                Join WhatsApp
-            </a>
-        </div>
-
-        <div class="controls">
-            <button class="btn-copy" onclick="copyLink()">Copy Active Channel Share Link</button>
-        </div>
-
-        <div class="share-mode-wa-btn">
-            <button class="btn-wa-share-large" onclick="shareToWhatsAppDirect()">
-                <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 11.944.01c3.172.001 6.155 1.233 8.391 3.474 2.236 2.24 3.466 5.227 3.464 8.397-.004 6.548-5.34 11.887-11.885 11.887-2.008-.002-3.98-.51-5.732-1.472L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.747 1.451 5.436 0 9.86-4.413 9.863-9.83.001-2.624-1.023-5.09-2.885-6.951C16.452 1.961 13.991.937 11.439.937-5.438 0-9.863 4.414-9.866 9.831-.001 1.673.456 3.305 1.32 4.743L1.873 21.6l6.302-1.647zM17.13 14.15c-.31-.156-1.833-.905-2.115-1.008-.282-.103-.489-.156-.69.156-.202.312-.781 1.008-.957 1.213-.177.206-.353.23-.663.075-.312-.156-1.316-.486-2.507-1.548-.927-.827-1.553-1.849-1.735-2.16-.182-.312-.02-.48.136-.635.141-.14.312-.363.468-.546.156-.182.208-.312.312-.52.104-.207.052-.39-.026-.546-.078-.156-.69-1.662-.946-2.277-.25-.6-.525-.518-.72-.528l-.615-.01c-.213 0-.56.08-.854.4-.294.32-1.123 1.101-1.123 2.686 0 1.585 1.153 3.118 1.313 3.326.16.207 2.27 3.466 5.497 4.864.768.332 1.367.53 1.834.679.773.245 1.477.21 2.035.127.62-.093 1.833-.75 2.09-1.473.256-.723.256-1.343.18-1.473-.076-.13-.283-.207-.593-.364z"/></svg>
-                Share Stream to WhatsApp
-            </button>
-            <button type="button" class="btn-reload-icon" id="shareReloadBtn" onclick="reloadShareStream()" title="Reload Stream" aria-label="Reload Stream">
-                <svg viewBox="0 0 24 24">
-                    <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-                    <polyline points="21 3 21 9 15 9"></polyline>
-                </svg>
-            </button>
-        </div>
-
-        <div class="channel-list">
-            <button class="channel-btn active" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1106', 'ss1_hd', this)">SS 1 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1108', 'ss1_hd_h', this)">SS 1 HD Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=362', 'ss1_sd_h', this)">SS 1 SD Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1109', 'ss_2_hd', this)">SS 2 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1141', 'ss_2_sd', this)">SS 2 SD</button>
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1984', 'ss_2_hd_hindi', this)">SS 2 HD Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1985', 'ss_2_sd_hindi', this)">SS 2 SD Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://cricketlive.42web.io/?url=https://amg01269-amg01269c1-sportstribal-emea-5204.playouts.now.amagi.tv/playlist/amg01269-willowtvfast-willowplus-sportstribalemea/playlist.m3u8', 'sl_eng', this)">SL Eng</button>
-            <button class="channel-btn" onclick="loadCh('https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fottlive.dishhome.com.np%2Fprotected%2FjATOzZkB0RDJ74Ryniuo%2Fdash%2Fmanifest.mpd&name=DD+SPORTS+HD&title=India+Vs+Sri+Lanka&category=Cricket&kid=e13ae85417414468842cf8de441822af&key=978d6d696c8b097bc86e7b92b9e43c96&type=mpd', 'sl_hindi', this)">SL Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=STEN3', 'sl_3_hindi', this)">SL 3 Hindi</button>
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1389', 'ss_3', this)">SS 3</button>
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1142', 'ss_1_sd', this)">SS 1 SD</button>
-            <button class="channel-btn" onclick="loadCh('https://cricket-yoddha-jiotv.vercel.app/?id=1109', 'ss3_new', this)">SS 3 New</button>
-            <button class="channel-btn" onclick="loadCh('https://allinonereborn2.online/sony/ptest1.html?id=sony-ten-1-hd', 'ten1_hd', this)">Sony Ten 1 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://cricket-live-official.vercel.app/?ch=cricbuzz_1', 'ten2_hd', this)">Sony Ten 2 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://tv4wav.pages.dev/?app=sonyliv&id=2020591', 'ten3_hd', this)">Sony Ten 3 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://tvgo.wapka.site/?id=1294', 'ten4_hd', this)">Sony Ten 4</button>
-            <button class="channel-btn" onclick="loadCh('https://ollinone.pages.dev/willo', 'smax_hd', this)">Sony Max HD</button>
-            <button class="channel-btn" onclick="loadCh('https://allinonereborn2.online/sony/ptest1.html?id=sony-ten-5-hd', 'ten5_hd', this)">Sony Ten 5</button>
-            <button class="channel-btn" onclick="loadCh('https://cric-tk.github.io/Eng', 'willow', this)">Willow Sports</button>
-            <button class="channel-btn" onclick="loadCh('https://willow-cricket-by-cinearena.pages.dev/?id=B0HS7XS3TM', 'willow_ios', this)">Willow !OS</button>
-            <button class="channel-btn" onclick="loadCh('https://ollinone.pages.dev/tnt2', 'willow_cric', this)">Willow Cricbuzz</button>
-            <button class="channel-btn" onclick="loadCh('https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fotte.cache.aiv-cdn.net%2Fbom-nitro%2Flive%2Fclients%2Fdash%2Fenc%2Fmkhyo2kxny%2Fout%2Fv1%2Faefca6420f944a9482e117f315de535f%2Fcenc.mpd&name=FANCODE1+FHD&title=ILT20+Vs+ILT20&category=Cricket&kid=59410808ba6e9198106152d447b84b3b&key=06cdafdbc983147a5e19f6f3fac21e47&user_agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F149.0.0.0+Safari%2F537.36&type=mpd', 'fancode', this)">FanCode</button>
-            <button class="channel-btn" onclick="loadCh('https://tnt1-cricstreaming.pages.dev/', 'fancode_eng', this)">FanCode Eng</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=STEN1HD', 'yodha_ten1', this)">Ten 1 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=STEN2HD', 'yodha_ten2', this)">Ten 2 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=STEN3HD', 'yodha_ten3', this)">Ten 3 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=STENTU', 'yodha_ten4', this)">Ten 4 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=STEN5', 'yodha_ten5', this)">Ten 5 HD</button>
-            <!-- Naye Channels -->
-            <button class="channel-btn" onclick="loadCh('https://willow-cricket-by-cinearena.pages.dev/?id=B0HRX85VB1', 'sony_set_hd', this)">Sony Set HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=SE1', 'ss_select_1_sd', this)">SS Select 1 SD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=SE1HD', 'ss_select_1_hd', this)">SS Select 1 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=SE2', 'ss_select_2_sd', this)">SS Select 2 SD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=SE2HD', 'ss_select_2_hd', this)">SS Select 2 HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=T1SD', 'ss_1_tamil_sd', this)">SS 1 Tamil SD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=T1HD', 'ss_1_tamil_hd', this)">SS1 Tamil HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=TE1SD', 'ss_1_telugu_sd', this)">SS 1 Telugu SD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=TE1HD', 'ss_1_telugu_hd', this)">SS 1 Telugu HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=KA1SD', 'ss_1_kannada', this)">SS 1 Kannada</button>
-            <button class="channel-btn" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=KA2SD', 'ss_2_kannada', this)">SS 2 Kannada</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=T2SD', 'ss_2_tamil_sd', this)">SS 2 Tamil SD</button>
-            <button class="channel-btn" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=S2HD', 'ss_2_tamil_hd', this)">SS 2 Tamil HD</button>
-            <button class="channel-btn" onclick="loadCh('https://jioforcine.pages.dev/?id=TE2SD', 'ss_2_telugu_sd', this)">SS 2 Telugu SD</button>
-            <button class="channel-btn" onclick="loadCh('https://sonucdn-v2.pages.dev/star?id=TE2HD', 'ss_2_telugu_hd', this)">SS2 Telugu HD</button>
-            <!-- Recently Added Channels -->
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1998', 'star_sports_khel', this)">Star Sports Khel</button>
-            <button class="channel-btn" onclick="loadCh('https://tv4wav2.pages.dev/?site=5', 'tnt_sports_3', this)">TNT Sports 3</button>
-            <!-- Brand New Added Channels -->
-            <button class="channel-btn" onclick="loadCh('https://willow-cricket-by-cinearena.pages.dev/?id=B0HMH452DJ', 'etpl', this)">ETPL</button>
-            <button class="channel-btn" onclick="loadCh('https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fotte.cache.aiv-cdn.net%2Fiad-nitro%2Flive%2Fclients%2Fdash%2Fenc%2Fns4tpxmwt9%2Fout%2Fv1%2F1084d5c9a97a4c5b9f9554c88f486646%2Fcenc.mpd&name=FANCODE2+FHD&title=ILT20+Vs+ILT20&category=Cricket&kid=0e47c9f3fc42508890477a3c08bdbefa&key=f2886951de89b084ef21e4281ec20ab6&user_agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%3B+rv%3A158.0%29+Gecko%2F20100101+Firefox%2F158.0&type=mpd', 't_pro_live', this)">T Pro Live</button>
-            <button class="channel-btn" onclick="loadCh('https://sportlink10-ajp.pages.dev/w?id=B0HMH452DJ', 'pk_sports', this)">PK Sports</button>
-            <button class="channel-btn" onclick="loadCh('https://fancodee1.pages.dev/Fc/?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251076_english_hls_d72976d2df73464_1ta-di_h264%2Findex.m3u8%7CUser-Agent%3DReactNativeVideo%2F9.11.1%20(Linux%3BAndroid%2013)%20AndroidXMedia3%2F1.6.1%26Referer%3Dhttps%3A%2F%2Ffancode.com%2F', 'a_sports', this)">A Sports</button>
-            <!-- Requested New Channels -->
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=1294', 'euro_sport_sd', this)">Euro Sport SD</button>
-            <button class="channel-btn" onclick="loadCh('https://giotv-6op.pages.dev/pind?id=875', 'euro_sport_hd', this)">Euro Sport HD</button>
-            <button class="channel-btn" onclick="loadCh('https://cric-tk.github.io/Hin', 'dd_sports', this)">DD Sports</button>
-            <button class="channel-btn" onclick="loadCh('https://sportlink-json.pages.dev/fox505', 'fox_505', this)">Fox 505</button>
-        </div>
+  <div id="loader">
+    <div class="loader-ring-wrap">
+      <div class="ring-outer"></div>
+      <div class="ring-inner"></div>
+      <div class="ring-dot"></div>
     </div>
+    <div class="loader-msg">Stream Loading Follow CricketLIVE! Official On WhatsApp</div>
+  </div>
 
-    <div class="popup-overlay show" id="popup">
-        <div class="popup-box">
-            <div class="popup-icon-container">
-                <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 11.944.01c3.172.001 6.155 1.233 8.391 3.474 2.236 2.24 3.466 5.227 3.464 8.397-.004 6.548-5.34 11.887-11.885 11.887-2.008-.002-3.98-.51-5.732-1.472L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.747 1.451 5.436 0 9.86-4.413 9.863-9.83.001-2.624-1.023-5.09-2.885-6.951C16.452 1.961 13.991.937 11.439.937-5.438 0-9.863 4.414-9.866 9.831-.001 1.673.456 3.305 1.32 4.743L1.873 21.6l6.302-1.647zM17.13 14.15c-.31-.156-1.833-.905-2.115-1.008-.282-.103-.489-.156-.69.156-.202.312-.781 1.008-.957 1.213-.177.206-.353.23-.663.075-.312-.156-1.316-.486-2.507-1.548-.927-.827-1.553-1.849-1.735-2.16-.182-.312-.02-.48.136-.635.141-.14.312-.363.468-.546.156-.182.208-.312.312-.52.104-.207.052-.39-.026-.546-.078-.156-.69-1.662-.946-2.277-.25-.6-.525-.518-.72-.528l-.615-.01c-.213 0-.56.08-.854.4-.294.32-1.123 1.101-1.123 2.686 0 1.585 1.153 3.118 1.313 3.326.16.207 2.27 3.466 5.497 4.864.768.332 1.367.53 1.834.679.773.245 1.477.21 2.035.127.62-.093 1.833-.75 2.09-1.473.256-.723.256-1.343.18-1.473-.076-.13-.283-.207-.593-.364z"/></svg>
-            </div>
-            <h3>CricketLIVE! Official</h3>
-            <div class="popup-divider"></div>
-            <p>Join our WhatsApp for free live streams, match updates, and exclusive content. Follow our updates channel to stay notified instantly!</p>
-            <div class="popup-actions">
-                <a href="https://whatsapp.com/channel/0029Vb9sfuABA1eqJmiFc91q" target="_blank" class="btn-action btn-join">Join Now</a>
-                <button class="btn-action btn-stream" onclick="hidePopup()">Continue to Stream</button>
-            </div>
-        </div>
+  <div class="player-stage" id="stage">
+    <div class="brand-watermark" id="brandWatermark">CricketLIVE! Official</div>
+    <div id="statusNote"></div>
+    <video id="video" class="mode-fit" autoplay playsinline webkit-playsinline></video>
+
+    <div id="qualityMenu" role="menu"></div>
+
+    <div class="bottom-bar" id="bottomBar">
+      <div class="btn-group">
+        <button id="playPauseBtn" class="v-btn" type="button" aria-label="Play or Pause">❚❚</button>
+        <button id="muteBtn" class="v-btn" type="button" aria-label="Mute or Unmute">🔊</button>
+      </div>
+
+      <div class="btn-group">
+        <button id="scaleModeBtn" class="v-btn" type="button" title="Fit / Fill / Zoom" aria-label="Fit / Fill / Zoom">
+          <span id="scaleModeLabel">Fit</span>
+        </button>
+        <button id="qualityBtn" class="v-btn" type="button" title="All Qualities" aria-label="All Qualities">
+          <span>⚙</span>
+          <span id="qualityLabel">Auto</span>
+        </button>
+        <button id="pipBtn" class="v-btn" type="button" title="PiP Mode" aria-label="PiP Mode">⧉</button>
+        <button id="fsBtn" class="v-btn" type="button" title="Fullscreen Mode" aria-label="Fullscreen Mode">⛶</button>
+      </div>
     </div>
+  </div>
 
-    <script>
-        const channelMap = {
-            'ss1_hd': 'https://giotv-6op.pages.dev/pind?id=1106',
-            'ss1_hd_h': 'https://giotv-6op.pages.dev/pind?id=1108',
-            'ss1_sd_h': 'https://giotv-6op.pages.dev/pind?id=362',
-            'ss_2_hd': 'https://giotv-6op.pages.dev/pind?id=1109',
-            'ss_2_sd': 'https://giotv-6op.pages.dev/pind?id=1141',
-            'ss_2_hd_hindi': 'https://giotv-6op.pages.dev/pind?id=1984',
-            'ss_2_sd_hindi': 'https://giotv-6op.pages.dev/pind?id=1985',
-            'sl_eng': 'https://cricketlive.42web.io/?url=https://amg01269-amg01269c1-sportstribal-emea-5204.playouts.now.amagi.tv/playlist/amg01269-willowtvfast-willowplus-sportstribalemea/playlist.m3u8',
-            'sl_hindi': 'https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fottlive.dishhome.com.np%2Fprotected%2FjATOzZkB0RDJ74Ryniuo%2Fdash%2Fmanifest.mpd&name=DD+SPORTS+HD&title=India+Vs+Sri+Lanka&category=Cricket&kid=e13ae85417414468842cf8de441822af&key=978d6d696c8b097bc86e7b92b9e43c96&type=mpd',
-            'sl_3_hindi': 'https://jioforcine.pages.dev/?id=STEN3',
-            'ss_3': 'https://giotv-6op.pages.dev/pind?id=1389',
-            'ss_1_sd': 'https://giotv-6op.pages.dev/pind?id=1142',
-            'ss3_new': 'https://cricket-yoddha-jiotv.vercel.app/?id=1109',
-            'ten1_hd': 'https://allinonereborn2.online/sony/ptest1.html?id=sony-ten-1-hd',
-            'ten2_hd': 'https://cricket-live-official.vercel.app/?ch=cricbuzz_1',
-            'ten3_hd': 'https://tv4wav.pages.dev/?app=sonyliv&id=2020591',
-            'ten4_hd': 'https://tvgo.wapka.site/?id=1294',
-            'smax_hd': 'https://ollinone.pages.dev/willo',
-            'ten5_hd': 'https://allinonereborn2.online/sony/ptest1.html?id=sony-ten-5-hd',
-            'willow': 'https://cric-tk.github.io/Eng',
-            'willow_ios': 'https://willow-cricket-by-cinearena.pages.dev/?id=B0HS7XS3TM',
-            'willow_cric': 'https://ollinone.pages.dev/tnt2',
-            'fancode': 'https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fotte.cache.aiv-cdn.net%2Fbom-nitro%2Flive%2Fclients%2Fdash%2Fenc%2Fmkhyo2kxny%2Fout%2Fv1%2Faefca6420f944a9482e117f315de535f%2Fcenc.mpd&name=FANCODE1+FHD&title=ILT20+Vs+ILT20&category=Cricket&kid=59410808ba6e9198106152d447b84b3b&key=06cdafdbc983147a5e19f6f3fac21e47&user_agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F149.0.0.0+Safari%2F537.36&type=mpd',
-            'fancode_eng': 'https://tnt1-cricstreaming.pages.dev/',
-            'yodha_ten1': 'https://jioforcine.pages.dev/?id=STEN1HD',
-            'yodha_ten2': 'https://jioforcine.pages.dev/?id=STEN2HD',
-            'yodha_ten3': 'https://jioforcine.pages.dev/?id=STEN3HD',
-            'yodha_ten4': 'https://jioforcine.pages.dev/?id=STENTU',
-            'yodha_ten5': 'https://jioforcine.pages.dev/?id=STEN5',
-            'sony_set_hd': 'https://willow-cricket-by-cinearena.pages.dev/?id=B0HRX85VB1',
-            'ss_select_1_sd': 'https://jioforcine.pages.dev/?id=SE1',
-            'ss_select_1_hd': 'https://jioforcine.pages.dev/?id=SE1HD',
-            'ss_select_2_sd': 'https://jioforcine.pages.dev/?id=SE2',
-            'ss_select_2_hd': 'https://jioforcine.pages.dev/?id=SE2HD',
-            'ss_1_tamil_sd': 'https://jioforcine.pages.dev/?id=T1SD',
-            'ss_1_tamil_hd': 'https://jioforcine.pages.dev/?id=T1HD',
-            'ss_1_telugu_sd': 'https://jioforcine.pages.dev/?id=TE1SD',
-            'ss_1_telugu_hd': 'https://jioforcine.pages.dev/?id=TE1HD',
-            'ss_1_kannada': 'https://jioforcine.pages.dev/?id=KA1SD',
-            'ss_2_kannada': 'https://sonucdn-v2.pages.dev/star?id=KA2SD',
-            'ss_2_tamil_sd': 'https://jioforcine.pages.dev/?id=T2SD',
-            'ss_2_tamil_hd': 'https://sonucdn-v2.pages.dev/star?id=S2HD',
-            'ss_2_telugu_sd': 'https://jioforcine.pages.dev/?id=TE2SD',
-            'ss_2_telugu_hd': 'https://sonucdn-v2.pages.dev/star?id=TE2HD',
-            'star_sports_khel': 'https://giotv-6op.pages.dev/pind?id=1998',
-            'tnt_sports_3': 'https://tv4wav2.pages.dev/?site=5',
-            'etpl': 'https://willow-cricket-by-cinearena.pages.dev/?id=B0HMH452DJ',
-            't_pro_live': 'https://allinone-sports3.pages.dev/player?url=https%3A%2F%2Fotte.cache.aiv-cdn.net%2Fiad-nitro%2Flive%2Fclients%2Fdash%2Fenc%2Fns4tpxmwt9%2Fout%2Fv1%2F1084d5c9a97a4c5b9f9554c88f486646%2Fcenc.mpd&name=FANCODE2+FHD&title=ILT20+Vs+ILT20&category=Cricket&kid=0e47c9f3fc42508890477a3c08bdbefa&key=f2886951de89b084ef21e4281ec20ab6&user_agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%3B+rv%3A158.0%29+Gecko%2F20100101+Firefox%2F158.0&type=mpd',
-            'pk_sports': 'https://sportlink10-ajp.pages.dev/w?id=B0HMH452DJ',
-            'a_sports': 'https://fancodee1.pages.dev/Fc/?url=https%3A%2F%2Fin-mc-vod.fancode.com%2Fmumbai%2F4251076_english_hls_d72976d2df73464_1ta-di_h264%2Findex.m3u8%7CUser-Agent%3DReactNativeVideo%2F9.11.1%20(Linux%3BAndroid%2013)%20AndroidXMedia3%2F1.6.1%26Referer%3Dhttps%3A%2F%2Ffancode.com%2F',
-            'euro_sport_sd': 'https://giotv-6op.pages.dev/pind?id=1294',
-            'euro_sport_hd': 'https://giotv-6op.pages.dev/pind?id=875',
-            'dd_sports': 'https://cric-tk.github.io/Hin',
-            'fox_505': 'https://sportlink-json.pages.dev/fox505'
-        };
+  <script>
+    (function () {
+      const video = document.getElementById("video");
+      const stage = document.getElementById("stage");
+      const loader = document.getElementById("loader");
+      const brandWatermark = document.getElementById("brandWatermark");
+      const statusNote = document.getElementById("statusNote");
+      const bottomBar = document.getElementById("bottomBar");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const scaleModeBtn = document.getElementById("scaleModeBtn");
+      const scaleModeLabel = document.getElementById("scaleModeLabel");
+      const qualityBtn = document.getElementById("qualityBtn");
+      const qualityLabel = document.getElementById("qualityLabel");
+      const qualityMenu = document.getElementById("qualityMenu");
+      const pipBtn = document.getElementById("pipBtn");
+      const fsBtn = document.getElementById("fsBtn");
 
-        let activeId = 'ss1_hd';
-        const videoContainer = document.getElementById('videoContainer');
+      const ALLOWED_IFRAME_ORIGINS = new Set([
+        "https://mktv.pages.dev",
+        "https://cricket-live-official.vercel.app"
+      ]);
 
-        window.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('popup').classList.add('show');
-            const params = new URLSearchParams(window.location.search);
-            if(params.has('share')) {
-                const targetId = params.get('share');
-                if(channelMap[targetId]) {
-                    document.body.classList.add('share-mode');
-                    activeId = targetId;
-                    applyWillowFix(activeId);
-                    document.getElementById('player').src = channelMap[targetId];
-                }
-            }
+      function isIframeAllowed() {
+        if (window.self === window.top) {
+          return true;
+        }
+
+        const originsToCheck = [];
+
+        if (document.referrer) {
+          try {
+            originsToCheck.push(new URL(document.referrer).origin);
+          } catch (_) {}
+        }
+
+        if (window.location && window.location.ancestorOrigins && window.location.ancestorOrigins.length > 0) {
+          for (let i = 0; i < window.location.ancestorOrigins.length; i++) {
+            originsToCheck.push(window.location.ancestorOrigins[i]);
+          }
+        }
+
+        if (originsToCheck.length === 0) {
+          return true;
+        }
+
+        return originsToCheck.some((origin) => ALLOWED_IFRAME_ORIGINS.has(origin));
+      }
+
+      function extractRawUrlParam() {
+        const search = window.location.search || "";
+        const idx = search.indexOf("url=");
+        if (idx === -1) return "";
+        let val = search.slice(idx + 4);
+        try {
+          if (/%[0-9A-Fa-f]{2}/.test(val)) {
+            val = decodeURIComponent(val);
+          }
+        } catch (_) {}
+        return val.replace(/&amp;/g, "&").trim();
+      }
+
+      const streamUrl = extractRawUrlParam();
+
+      let hls = null;
+      let timerDone = false;
+      let loaderHidden = false;
+      let hideBarTimeout = null;
+      let availableLevels = [];
+      const scaleModes = ["fit", "fill", "zoom"];
+      let scaleModeIndex = 0;
+
+      function positionWatermarkOnVideo() {
+        const vw = video.videoWidth || 16;
+        const vh = video.videoHeight || 9;
+        const containerW = window.innerWidth || document.documentElement.clientWidth || 1;
+        const containerH = window.innerHeight || document.documentElement.clientHeight || 1;
+        const mode = scaleModes[scaleModeIndex];
+        const scale = mode === "zoom" ? 1.25 : 1;
+
+        let drawW = containerW;
+        let drawH = containerH;
+        let drawLeft = 0;
+        let drawTop = 0;
+
+        if (mode === "fit" || mode === "zoom") {
+          const videoRatio = vw / vh;
+          const boxRatio = containerW / containerH;
+          if (videoRatio > boxRatio) {
+            drawW = containerW;
+            drawH = containerW / videoRatio;
+            drawLeft = 0;
+            drawTop = (containerH - drawH) / 2;
+          } else {
+            drawH = containerH;
+            drawW = containerH * videoRatio;
+            drawTop = 0;
+            drawLeft = (containerW - drawW) / 2;
+          }
+        }
+
+        const centerX = containerW / 2;
+        const centerY = containerH / 2;
+        const scaledLeft = centerX + (drawLeft - centerX) * scale;
+        const scaledTop = centerY + (drawTop - centerY) * scale;
+        const scaledW = drawW * scale;
+        const scaledH = drawH * scale;
+
+        const targetLeft = Math.max(12, scaledLeft + scaledW * 0.032);
+        const targetTop = Math.min(containerH - 22, scaledTop + scaledH * 0.785);
+
+        brandWatermark.style.left = Math.round(targetLeft) + "px";
+        brandWatermark.style.top = Math.round(targetTop) + "px";
+        brandWatermark.style.opacity = "1";
+      }
+
+      function applyScaleMode() {
+        const mode = scaleModes[scaleModeIndex];
+        video.classList.remove("mode-fit", "mode-fill", "mode-zoom");
+        video.classList.add("mode-" + mode);
+        scaleModeLabel.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+        requestAnimationFrame(positionWatermarkOnVideo);
+        setTimeout(positionWatermarkOnVideo, 240);
+      }
+
+      scaleModeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        scaleModeIndex = (scaleModeIndex + 1) % scaleModes.length;
+        applyScaleMode();
+        bumpControlsBar();
+      });
+
+      function showNote(msg) {
+        statusNote.textContent = msg;
+        statusNote.style.display = "block";
+      }
+
+      function hideNote() {
+        statusNote.style.display = "none";
+      }
+
+      function hideControlsNow() {
+        clearTimeout(hideBarTimeout);
+        qualityMenu.classList.remove("open");
+        bottomBar.classList.add("hidden-bar");
+      }
+
+      function showControlsWithAutoHide() {
+        bottomBar.classList.remove("hidden-bar");
+        clearTimeout(hideBarTimeout);
+        hideBarTimeout = setTimeout(() => {
+          if (!qualityMenu.classList.contains("open")) {
+            bottomBar.classList.add("hidden-bar");
+          }
+        }, 3000);
+      }
+
+      function bumpControlsBar() {
+        showControlsWithAutoHide();
+      }
+
+      stage.addEventListener("click", (e) => {
+        if (e.target === video || e.target === stage) {
+          if (qualityMenu.classList.contains("open")) {
+            qualityMenu.classList.remove("open");
+            showControlsWithAutoHide();
+            return;
+          }
+          if (!bottomBar.classList.contains("hidden-bar")) {
+            hideControlsNow();
+          } else {
+            showControlsWithAutoHide();
+          }
+        }
+      });
+
+      video.addEventListener("loadedmetadata", () => {
+        positionWatermarkOnVideo();
+      });
+
+      video.addEventListener("resize", () => {
+        positionWatermarkOnVideo();
+      });
+
+      window.addEventListener("resize", () => {
+        positionWatermarkOnVideo();
+      });
+
+      window.addEventListener("orientationchange", () => {
+        setTimeout(positionWatermarkOnVideo, 180);
+      });
+
+      video.addEventListener("play", () => {
+        playPauseBtn.textContent = "❚❚";
+        positionWatermarkOnVideo();
+        bumpControlsBar();
+      });
+
+      video.addEventListener("pause", () => {
+        playPauseBtn.textContent = "▶";
+        bumpControlsBar();
+      });
+
+      playPauseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (video.paused) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+        bumpControlsBar();
+      });
+
+      muteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        video.muted = !video.muted;
+        muteBtn.textContent = video.muted ? "🔇" : "🔊";
+        bumpControlsBar();
+      });
+
+      async function forceAutoPlay() {
+        try {
+          await video.play();
+          muteBtn.textContent = video.muted ? "🔇" : "🔊";
+        } catch (_) {
+          video.muted = true;
+          muteBtn.textContent = "🔇";
+          try {
+            await video.play();
+          } catch (__) {}
+        }
+      }
+
+      function hideLoaderAndPlay() {
+        if (loaderHidden || !timerDone) return;
+        loaderHidden = true;
+        loader.classList.add("hide");
+        positionWatermarkOnVideo();
+        forceAutoPlay();
+        bumpControlsBar();
+        setTimeout(() => {
+          loader.style.display = "none";
+        }, 360);
+      }
+
+      setTimeout(() => {
+        timerDone = true;
+        hideLoaderAndPlay();
+      }, 2000);
+
+      function getLevelLabel(lvl) {
+        if (lvl && lvl.height) return lvl.height + "p";
+        if (lvl && lvl.attrs && lvl.attrs.RESOLUTION) {
+          const parts = String(lvl.attrs.RESOLUTION).split("x");
+          if (parts[1]) return parseInt(parts[1], 10) + "p";
+        }
+        if (lvl && lvl.bitrate) return Math.round(lvl.bitrate / 1000) + "kbps";
+        return "Stream";
+      }
+
+      function syncLevels() {
+        if (hls && Array.isArray(hls.levels) && hls.levels.length > 0) {
+          availableLevels = hls.levels;
+        }
+      }
+
+      function applyQualityLevel(levelIndex, labelText) {
+        if (!hls) return;
+        hls.loadLevel = levelIndex;
+        hls.currentLevel = levelIndex;
+        if (typeof hls.nextLevel !== "undefined") {
+          hls.nextLevel = levelIndex;
+        }
+        qualityLabel.textContent = labelText;
+        renderQualityOptions(availableLevels);
+        qualityMenu.classList.remove("open");
+        bumpControlsBar();
+      }
+
+      function renderQualityOptions(levels) {
+        const list = Array.isArray(levels) && levels.length > 0 ? levels : availableLevels;
+        const currentLvl = hls ? hls.currentLevel : -1;
+        qualityMenu.innerHTML = "";
+
+        const isAuto = currentLvl === -1;
+        const autoBtn = document.createElement("button");
+        autoBtn.type = "button";
+        autoBtn.className = "q-item" + (isAuto ? " active" : "");
+        autoBtn.innerHTML = "<span>Auto</span><span>" + (isAuto ? "✓" : "") + "</span>";
+        autoBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          applyQualityLevel(-1, "Auto");
+        });
+        qualityMenu.appendChild(autoBtn);
+
+        const mapped = list
+          .map((lvl, idx) => ({
+            height: lvl.height || (lvl.attrs && lvl.attrs.RESOLUTION ? parseInt(String(lvl.attrs.RESOLUTION).split("x")[1], 10) || 0 : 0),
+            bitrate: lvl.bitrate || 0,
+            label: getLevelLabel(lvl),
+            idx
+          }))
+          .sort((a, b) => (b.height || b.bitrate) - (a.height || a.bitrate));
+
+        mapped.forEach((item) => {
+          const active = currentLvl === item.idx;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "q-item" + (active ? " active" : "");
+          btn.innerHTML = "<span>" + item.label + "</span><span>" + (active ? "✓" : "") + "</span>";
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            applyQualityLevel(item.idx, item.label);
+          });
+          qualityMenu.appendChild(btn);
+        });
+      }
+
+      qualityBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        syncLevels();
+        renderQualityOptions(availableLevels);
+        bottomBar.classList.remove("hidden-bar");
+        clearTimeout(hideBarTimeout);
+        qualityMenu.classList.toggle("open");
+        if (!qualityMenu.classList.contains("open")) {
+          showControlsWithAutoHide();
+        }
+      });
+
+      document.addEventListener("click", () => {
+        if (qualityMenu.classList.contains("open")) {
+          qualityMenu.classList.remove("open");
+          showControlsWithAutoHide();
+        }
+      });
+
+      // PiP Mode
+      pipBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        bumpControlsBar();
+        try {
+          if (document.pictureInPictureElement) {
+            await document.exitPictureInPicture();
+          } else if (document.pictureInPictureEnabled && !video.disablePictureInPicture) {
+            await video.requestPictureInPicture();
+          } else if (typeof video.webkitSetPresentationMode === "function") {
+            const nextMode = video.webkitPresentationMode === "picture-in-picture" ? "inline" : "picture-in-picture";
+            video.webkitSetPresentationMode(nextMode);
+          }
+        } catch (_) {}
+      });
+
+      // Fullscreen + Landscape Lock
+      async function toggleFullscreen() {
+        const isFs = Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          video.webkitDisplayingFullscreen
+        );
+
+        if (isFs) {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen().catch(() => {});
+          }
+          if (screen.orientation && typeof screen.orientation.unlock === "function") {
+            try { screen.orientation.unlock(); } catch (_) {}
+          }
+          setTimeout(positionWatermarkOnVideo, 180);
+          bumpControlsBar();
+          return;
+        }
+
+        if (stage.requestFullscreen) {
+          await stage.requestFullscreen({ navigationUI: "hide" }).catch(() => stage.requestFullscreen());
+        } else if (stage.webkitRequestFullscreen) {
+          await stage.webkitRequestFullscreen();
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        }
+
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          try {
+            await screen.orientation.lock("landscape");
+          } catch (_) {}
+        }
+
+        setTimeout(positionWatermarkOnVideo, 180);
+        bumpControlsBar();
+      }
+
+      document.addEventListener("fullscreenchange", () => {
+        setTimeout(positionWatermarkOnVideo, 150);
+        bumpControlsBar();
+      });
+
+      document.addEventListener("webkitfullscreenchange", () => {
+        setTimeout(positionWatermarkOnVideo, 150);
+        bumpControlsBar();
+      });
+
+      fsBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        await toggleFullscreen();
+      });
+
+      positionWatermarkOnVideo();
+      renderQualityOptions([]);
+
+      if (!isIframeAllowed()) {
+        showNote("Error: Yeh stream sirf authorized websites ke iframe mein allowed hai.");
+        setTimeout(() => {
+          timerDone = true;
+          hideLoaderAndPlay();
+        }, 2000);
+        return;
+      }
+
+      function playDirect(url, isFallbackAfterHlsError) {
+        if (hls) {
+          hls.destroy();
+          hls = null;
+        }
+        video.src = url;
+        video.addEventListener("loadedmetadata", () => {
+          hideNote();
+          positionWatermarkOnVideo();
+          if (video.videoHeight && (!hls || availableLevels.length <= 1)) {
+            qualityLabel.textContent = video.videoHeight + "p";
+          }
+          if (timerDone) hideLoaderAndPlay();
+        }, { once: true });
+
+        video.addEventListener("error", () => {
+          if (isFallbackAfterHlsError) {
+            showNote("Yeh stream link browser mein CORS ya region/token lock ki wajah se block hai.");
+          } else {
+            showNote("Stream load nahi ho saki (CORS / Link / Region issue).");
+          }
+          if (timerDone) hideLoaderAndPlay();
+        }, { once: true });
+
+        forceAutoPlay();
+      }
+
+      if (!streamUrl) {
+        showNote("Link mein ?url= stream URL missing hai.");
+        return;
+      }
+
+      const looksLikeHls = /\.m3u8(\?|$)/i.test(streamUrl) || /playlist|manifest|master|hls/i.test(streamUrl);
+
+      if (looksLikeHls && Hls.isSupported()) {
+        hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true
         });
 
-        function applyWillowFix(id) {
-            if(id === 'willow_ios') {
-                videoContainer.classList.add('willow-ios-mode');
+        hls.loadSource(streamUrl);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+          hideNote();
+          availableLevels = (data && data.levels && data.levels.length) ? data.levels : (hls.levels || []);
+          renderQualityOptions(availableLevels);
+          if (hls.currentLevel === -1) {
+            qualityLabel.textContent = "Auto";
+          } else if (availableLevels[hls.currentLevel]) {
+            qualityLabel.textContent = getLevelLabel(availableLevels[hls.currentLevel]);
+          }
+          if (timerDone) hideLoaderAndPlay();
+        });
+
+        hls.on(Hls.Events.LEVELS_UPDATED, (_, data) => {
+          availableLevels = (data && data.levels && data.levels.length) ? data.levels : (hls.levels || []);
+          renderQualityOptions(availableLevels);
+        });
+
+        hls.on(Hls.Events.LEVEL_LOADED, () => {
+          syncLevels();
+          if (availableLevels.length > 1) {
+            renderQualityOptions(availableLevels);
+          }
+        });
+
+        hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
+          syncLevels();
+          if (hls.currentLevel === -1) {
+            qualityLabel.textContent = "Auto";
+          } else {
+            const lvl = availableLevels[data.level] || (hls.levels && hls.levels[data.level]);
+            if (lvl) {
+              qualityLabel.textContent = getLevelLabel(lvl);
+            }
+          }
+          renderQualityOptions(availableLevels);
+        });
+
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data && data.fatal) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              playDirect(streamUrl, true);
             } else {
-                videoContainer.classList.remove('willow-ios-mode');
+              hls.destroy();
+              hls = null;
+              playDirect(streamUrl, true);
             }
-        }
-
-        function hidePopup() { document.getElementById('popup').classList.remove('show'); }
-
-        function loadCh(url, id, btn) {
-            activeId = id;
-            applyWillowFix(id);
-            const player = document.getElementById('player');
-            player.src = '';
-            setTimeout(() => { player.src = url; }, 50);
-            document.querySelectorAll('.channel-btn').forEach(b => b.classList.remove('active'));
-            if(btn) btn.classList.add('active');
-        }
-
-        function reloadShareStream() {
-            const currentUrl = channelMap[activeId];
-            if (!currentUrl) return;
-            const player = document.getElementById('player');
-            const btn = document.getElementById('shareReloadBtn');
-            if (btn) {
-                btn.classList.add('spinning');
-                setTimeout(() => btn.classList.remove('spinning'), 400);
-            }
-            player.src = '';
-            setTimeout(() => { player.src = currentUrl; }, 50);
-        }
-
-        function copyLink() {
-            const cleanShareUrl = window.location.origin + window.location.pathname + '?share=' + activeId;
-            navigator.clipboard.writeText(cleanShareUrl).then(() => { alert('Link copied: ' + cleanShareUrl); });
-        }
-
-        function shareToWhatsAppDirect() {
-            const cleanShareUrl = window.origin + window.location.pathname + '?share=' + activeId;
-            const shareText = "Watch Live Cricket Match Stream Here: " + cleanShareUrl;
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(shareText), "_blank");
-        }
-
-        const lockOrientation = () => {
-            if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullscreenElement) {
-                if (screen.orientation && screen.orientation.lock) {
-                    screen.orientation.lock("landscape").catch(err => console.log("Orientation lock failed"));
-                }
-            } else {
-                if (screen.orientation && screen.orientation.unlock) {
-                    screen.orientation.unlock();
-                }
-            }
-        };
-
-        document.addEventListener("fullscreenchange", lockOrientation);
-        document.addEventListener("webkitfullscreenchange", lockOrientation);
-        document.addEventListener("mozfullscreenchange", lockOrientation);
-    </script>
+          }
+        });
+      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        playDirect(streamUrl, false);
+      } else {
+        playDirect(streamUrl, false);
+      }
+    })();
+  </script>
 </body>
 </html>
