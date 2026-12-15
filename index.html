@@ -555,7 +555,6 @@
       let shakaTracks = [];
       let shakaManualTrackId = null;
       let timerDone = false;
-      let streamReady = false;
       let loaderHidden = false;
       let hideBarTimeout = null;
       let availableLevels = [];
@@ -844,7 +843,7 @@
         bumpControlsBar();
       });
 
-      async function startWithSoundOn() {
+      async function autoStartAfterIntro() {
         if (!userMutedManually) {
           setSoundState(false);
         }
@@ -853,9 +852,13 @@
           muteBtn.textContent = video.muted ? "🔇" : "🔊";
           return true;
         } catch (_) {
+          // If browser blocks unmuted autoplay without gesture, start muted automatically so user doesn't have to tap
+          setSoundState(true);
+          try {
+            await video.play();
+          } catch (__) {}
+
           if (!userMutedManually) {
-            // Browser blocked unmuted autoplay before gesture: keep icon ready and unmute on first interaction
-            setSoundState(false);
             const unlockSoundOnGesture = () => {
               if (!userMutedManually) {
                 setSoundState(false);
@@ -874,7 +877,7 @@
         loaderHidden = true;
         loader.classList.add("hide");
         positionWatermarkOnVideo();
-        startWithSoundOn();
+        autoStartAfterIntro();
         bumpControlsBar();
         setTimeout(() => {
           loader.style.display = "none";
@@ -882,8 +885,7 @@
       }
 
       function markStreamReadyAndMaybeStart() {
-        streamReady = true;
-        if (timerDone) {
+        if (timerDone && !loaderHidden) {
           hideLoaderAndPlay();
         }
       }
