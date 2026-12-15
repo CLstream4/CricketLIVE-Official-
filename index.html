@@ -219,12 +219,11 @@
       right: 0;
       bottom: 0;
       z-index: 35;
-      padding: 10px 14px 12px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
+      padding: 8px 14px 12px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       transition: opacity 0.25s ease;
     }
 
@@ -240,6 +239,80 @@
     .bottom-bar.hidden-bar {
       opacity: 0;
       pointer-events: none;
+    }
+
+    /* Seek / Scrub Line above Controls (Screenshot Style) */
+    .seek-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seek-track-wrap {
+      position: relative;
+      flex: 1;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .seek-track {
+      position: relative;
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      overflow: visible;
+    }
+
+    .seek-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      border-radius: 999px;
+      background: #ffffff;
+      pointer-events: none;
+    }
+
+    .seek-thumb {
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      transition: transform 0.12s ease;
+    }
+
+    .seek-track-wrap:active .seek-thumb,
+    .seek-track-wrap.scrubbing .seek-thumb {
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+
+    .seek-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    .controls-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .btn-group {
@@ -274,7 +347,7 @@
     #qualityMenu {
       position: fixed;
       right: 14px;
-      bottom: 58px;
+      bottom: 84px;
       z-index: 40;
       min-width: 164px;
       max-height: 250px;
@@ -294,7 +367,7 @@
     .player-stage:-webkit-full-screen #qualityMenu {
       position: fixed;
       right: 14px;
-      bottom: 58px;
+      bottom: 84px;
       z-index: 2147483647;
     }
 
@@ -369,21 +442,33 @@
     <div id="qualityMenu" role="menu"></div>
 
     <div class="bottom-bar" id="bottomBar">
-      <div class="btn-group">
-        <button id="playPauseBtn" class="v-btn" type="button" aria-label="Play or Pause">❚❚</button>
-        <button id="muteBtn" class="v-btn" type="button" aria-label="Mute or Unmute">🔊</button>
+      <div class="seek-row" id="seekRow">
+        <div class="seek-track-wrap" id="seekWrap" role="slider" aria-label="Seek video">
+          <div class="seek-track">
+            <div class="seek-fill" id="seekFill"></div>
+            <div class="seek-thumb" id="seekThumb"></div>
+          </div>
+        </div>
+        <span class="seek-time" id="seekTime">Live</span>
       </div>
 
-      <div class="btn-group">
-        <button id="scaleModeBtn" class="v-btn" type="button" title="Fit / Fill / Zoom" aria-label="Fit / Fill / Zoom">
-          <span id="scaleModeLabel">Fit</span>
-        </button>
-        <button id="qualityBtn" class="v-btn" type="button" title="All Qualities" aria-label="All Qualities">
-          <span>⚙</span>
-          <span id="qualityLabel">Auto</span>
-        </button>
-        <button id="pipBtn" class="v-btn" type="button" title="PiP Mode" aria-label="PiP Mode">⧉</button>
-        <button id="fsBtn" class="v-btn" type="button" title="Fullscreen Mode" aria-label="Fullscreen Mode">⛶</button>
+      <div class="controls-row">
+        <div class="btn-group">
+          <button id="playPauseBtn" class="v-btn" type="button" aria-label="Play or Pause">❚❚</button>
+          <button id="muteBtn" class="v-btn" type="button" aria-label="Mute or Unmute">🔊</button>
+        </div>
+
+        <div class="btn-group">
+          <button id="scaleModeBtn" class="v-btn" type="button" title="Fit / Fill / Zoom" aria-label="Fit / Fill / Zoom">
+            <span id="scaleModeLabel">Fit</span>
+          </button>
+          <button id="qualityBtn" class="v-btn" type="button" title="All Qualities" aria-label="All Qualities">
+            <span>⚙</span>
+            <span id="qualityLabel">Auto</span>
+          </button>
+          <button id="pipBtn" class="v-btn" type="button" title="PiP Mode" aria-label="PiP Mode">⧉</button>
+          <button id="fsBtn" class="v-btn" type="button" title="Fullscreen Mode" aria-label="Fullscreen Mode">⛶</button>
+        </div>
       </div>
     </div>
   </div>
@@ -396,6 +481,10 @@
       const brandWatermark = document.getElementById("brandWatermark");
       const statusNote = document.getElementById("statusNote");
       const bottomBar = document.getElementById("bottomBar");
+      const seekWrap = document.getElementById("seekWrap");
+      const seekFill = document.getElementById("seekFill");
+      const seekThumb = document.getElementById("seekThumb");
+      const seekTime = document.getElementById("seekTime");
       const playPauseBtn = document.getElementById("playPauseBtn");
       const muteBtn = document.getElementById("muteBtn");
       const scaleModeBtn = document.getElementById("scaleModeBtn");
@@ -486,8 +575,147 @@
       let loaderHidden = false;
       let hideBarTimeout = null;
       let availableLevels = [];
+      let isScrubbing = false;
+      let pendingSeekRatio = null;
       const scaleModes = ["fit", "fill", "zoom"];
       let scaleModeIndex = 0;
+
+      function formatClock(sec) {
+        if (!isFinite(sec) || sec < 0) return "0:00";
+        const total = Math.floor(sec);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        if (h > 0) {
+          return h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        }
+        return m + ":" + String(s).padStart(2, "0");
+      }
+
+      function getSeekBounds() {
+        let start = 0;
+        let end = 0;
+
+        if (shakaPlayer && typeof shakaPlayer.seekRange === "function") {
+          const range = shakaPlayer.seekRange();
+          if (range && isFinite(range.start) && isFinite(range.end) && range.end > range.start) {
+            start = range.start;
+            end = range.end;
+          }
+        }
+
+        if (end <= start && video.seekable && video.seekable.length > 0) {
+          const s = video.seekable.start(0);
+          const e = video.seekable.end(video.seekable.length - 1);
+          if (isFinite(s) && isFinite(e) && e > s) {
+            start = s;
+            end = e;
+          }
+        }
+
+        if (end <= start && isFinite(video.duration) && video.duration > 0) {
+          start = 0;
+          end = video.duration;
+        }
+
+        const isLive = Boolean(
+          (shakaPlayer && typeof shakaPlayer.isLive === "function" && shakaPlayer.isLive()) ||
+          (hls && hls.levels && hls.levels.length > 0 && !isFinite(video.duration))
+        );
+
+        return { start, end, duration: Math.max(0, end - start), isLive };
+      }
+
+      function setSeekVisual(ratio) {
+        const clamped = Math.max(0, Math.min(1, ratio));
+        const pct = (clamped * 100).toFixed(2) + "%";
+        seekFill.style.width = pct;
+        seekThumb.style.left = pct;
+      }
+
+      function updateSeekBar() {
+        if (isScrubbing && pendingSeekRatio != null) {
+          setSeekVisual(pendingSeekRatio);
+          return;
+        }
+
+        const { start, end, duration, isLive } = getSeekBounds();
+        if (duration <= 0.1) {
+          setSeekVisual(1);
+          seekTime.textContent = isLive ? "Live" : "0:00";
+          return;
+        }
+
+        const cur = Math.max(start, Math.min(end, video.currentTime || start));
+        const ratio = (cur - start) / duration;
+        setSeekVisual(ratio);
+
+        if (isLive) {
+          const behind = Math.max(0, Math.round(end - cur));
+          seekTime.textContent = behind <= 3 ? "Live" : "-" + formatClock(behind);
+        } else {
+          seekTime.textContent = formatClock(cur - start) + " / " + formatClock(duration);
+        }
+      }
+
+      function seekToRatio(ratio) {
+        const { start, end, duration } = getSeekBounds();
+        if (duration <= 0.1) return;
+        const clamped = Math.max(0, Math.min(1, ratio));
+        const targetTime = start + clamped * duration;
+
+        try {
+          if (shakaPlayer && typeof shakaPlayer.isLive === "function" && shakaPlayer.isLive()) {
+            // Keep a tiny safety margin from live edge
+            video.currentTime = Math.min(Math.max(start, targetTime), Math.max(start, end - 0.5));
+          } else {
+            video.currentTime = targetTime;
+          }
+        } catch (_) {}
+      }
+
+      function ratioFromClientX(clientX) {
+        const rect = seekWrap.getBoundingClientRect();
+        if (!rect || rect.width <= 0) return 1;
+        return (clientX - rect.left) / rect.width;
+      }
+
+      seekWrap.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        clearTimeout(hideBarTimeout);
+        isScrubbing = true;
+        seekWrap.classList.add("scrubbing");
+        try { seekWrap.setPointerCapture(e.pointerId); } catch (_) {}
+        pendingSeekRatio = ratioFromClientX(e.clientX);
+        setSeekVisual(pendingSeekRatio);
+      });
+
+      seekWrap.addEventListener("pointermove", (e) => {
+        if (!isScrubbing) return;
+        e.stopPropagation();
+        pendingSeekRatio = ratioFromClientX(e.clientX);
+        setSeekVisual(pendingSeekRatio);
+      });
+
+      function finishScrub(e) {
+        if (!isScrubbing) return;
+        if (e) e.stopPropagation();
+        const finalRatio = pendingSeekRatio != null ? pendingSeekRatio : ratioFromClientX(e && e.clientX != null ? e.clientX : 0);
+        isScrubbing = false;
+        pendingSeekRatio = null;
+        seekWrap.classList.remove("scrubbing");
+        seekToRatio(finalRatio);
+        updateSeekBar();
+        bumpControlsBar();
+      }
+
+      seekWrap.addEventListener("pointerup", finishScrub);
+      seekWrap.addEventListener("pointercancel", finishScrub);
+
+      video.addEventListener("timeupdate", updateSeekBar);
+      video.addEventListener("progress", updateSeekBar);
+      video.addEventListener("durationchange", updateSeekBar);
+      setInterval(updateSeekBar, 500);
 
       function destroyActivePlayers() {
         if (hls) {
@@ -583,7 +811,7 @@
         bottomBar.classList.remove("hidden-bar");
         clearTimeout(hideBarTimeout);
         hideBarTimeout = setTimeout(() => {
-          if (!qualityMenu.classList.contains("open")) {
+          if (!qualityMenu.classList.contains("open") && !isScrubbing) {
             bottomBar.classList.add("hidden-bar");
           }
         }, 3000);
@@ -610,6 +838,7 @@
 
       video.addEventListener("loadedmetadata", () => {
         positionWatermarkOnVideo();
+        updateSeekBar();
       });
 
       video.addEventListener("resize", () => {
@@ -670,6 +899,7 @@
         loaderHidden = true;
         loader.classList.add("hide");
         positionWatermarkOnVideo();
+        updateSeekBar();
         forceAutoPlay();
         bumpControlsBar();
         setTimeout(() => {
@@ -720,6 +950,7 @@
         }
       }
 
+      // Smooth quality switch: avoids hard buffer flush/stop whenever possible
       function applyQualityLevel(levelIndex, labelText) {
         if (shakaPlayer) {
           if (levelIndex === -1) {
@@ -733,7 +964,8 @@
               shakaPlayer.configure({ abr: { enabled: false } });
               if (matchingTracks.length) {
                 shakaManualTrackId = chosen.id;
-                shakaPlayer.selectVariantTrack(matchingTracks[0], true);
+                // clearBuffer = false so already buffered frames keep playing smoothly without pausing
+                shakaPlayer.selectVariantTrack(matchingTracks[0], false, 0);
               }
             }
             qualityLabel.textContent = labelText;
@@ -745,10 +977,15 @@
         }
 
         if (!hls) return;
-        hls.loadLevel = levelIndex;
-        hls.currentLevel = levelIndex;
-        if (typeof hls.nextLevel !== "undefined") {
-          hls.nextLevel = levelIndex;
+        if (levelIndex === -1) {
+          hls.nextLevel = -1;
+          hls.loadLevel = -1;
+        } else {
+          // Use nextLevel first so currently buffered segment plays seamlessly without stopping
+          if (typeof hls.nextLevel !== "undefined") {
+            hls.nextLevel = levelIndex;
+          }
+          hls.loadLevel = levelIndex;
         }
         qualityLabel.textContent = labelText;
         renderQualityOptions(availableLevels);
@@ -768,7 +1005,9 @@
             if (idx !== -1) currentLvl = idx;
           }
         } else if (hls) {
-          currentLvl = hls.currentLevel;
+          currentLvl = (typeof hls.nextLevel !== "undefined" && hls.nextLevel !== -1)
+            ? hls.nextLevel
+            : hls.currentLevel;
         }
 
         qualityMenu.innerHTML = "";
@@ -899,6 +1138,7 @@
 
       positionWatermarkOnVideo();
       renderQualityOptions([]);
+      updateSeekBar();
 
       if (!isIframeAllowed()) {
         showNote("Error: Yeh stream sirf authorized websites ke iframe mein allowed hai.");
@@ -915,6 +1155,7 @@
         video.addEventListener("loadedmetadata", () => {
           hideNote();
           positionWatermarkOnVideo();
+          updateSeekBar();
           if (video.videoHeight && (!hls || availableLevels.length <= 1)) {
             qualityLabel.textContent = video.videoHeight + "p";
           }
@@ -997,6 +1238,7 @@
           syncLevels();
           renderQualityOptions(availableLevels);
           positionWatermarkOnVideo();
+          updateSeekBar();
           if (timerDone) hideLoaderAndPlay();
         } catch (err) {
           const detailMsg = err && err.code ? ` (${err.category}:${err.code})` : "";
@@ -1029,6 +1271,7 @@
           hideNote();
           availableLevels = (data && data.levels && data.levels.length) ? data.levels : (hls.levels || []);
           renderQualityOptions(availableLevels);
+          updateSeekBar();
           if (hls.currentLevel === -1) {
             qualityLabel.textContent = "Auto";
           } else if (availableLevels[hls.currentLevel]) {
@@ -1044,6 +1287,7 @@
 
         hls.on(Hls.Events.LEVEL_LOADED, () => {
           syncLevels();
+          updateSeekBar();
           if (availableLevels.length > 1) {
             renderQualityOptions(availableLevels);
           }
