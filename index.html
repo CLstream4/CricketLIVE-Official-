@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dashjs@4/dist/dash.all.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -408,28 +409,113 @@
         return true;
       }
 
-      function extractRawUrlParam() {
-        const search = window.location.search || "";
-        const idx = search.indexOf("url=");
-        if (idx === -1) return "";
-        let val = search.slice(idx + 4);
+      function decodeSafe(str) {
+        let out = String(str || "");
         try {
-          if (/%[0-9A-Fa-f]{2}/.test(val)) {
-            val = decodeURIComponent(val);
+          if (/%[0-9A-Fa-f]{2}/.test(out)) {
+            out = decodeURIComponent(out);
           }
         } catch (_) {}
-        return val.replace(/&amp;/g, "&").trim();
+        return out.replace(/&amp;/g, "&").trim();
       }
 
-      const streamUrl = extractRawUrlParam();
+      function extractStreamAndKeys() {
+        const search = window.location.search || "";
+        const idx = search.indexOf("url=");
+        if (idx === -1) return { url: "", keys: "" };
+
+        let raw = decodeSafe(search.slice(idx + 4));
+        let keys = "";
+
+        // Case 1: &keys=kid:key attached directly inside or after url=
+        const keysMatch = raw.match(/[?&]keys=([^&#]+)/i);
+        if (keysMatch && keysMatch[1]) {
+          keys = decodeSafe(keysMatch[1]);
+          raw = raw.replace(/([?&])keys=[^&#]*/i, (m, sep) => (sep === "?" ? "?" : "")).replace(/\?$/, "");
+        }
+
+        // Case 2: &keys= passed as a separate query parameter on the page URL
+        if (!keys) {
+          try {
+            const pageParams = new URLSearchParams(search);
+            const paramKeys = pageParams.get("keys") || pageParams.get("key") || pageParams.get("drm");
+            if (paramKeys) {
+              keys = decodeSafe(paramKeys);
+            }
+          } catch (_) {}
+        }
+
+        return { url: raw.trim(), keys: keys.trim() };
+      }
+
+      function hexToBase64Url(hex) {
+        const clean = String(hex || "").replace(/[^0-9a-fA-F]/g, "");
+        if (!clean || clean.length % 2 !== 0) return "";
+        const bytes = new Uint8Array(clean.length / 2);
+        for (let i = 0; i < clean.length; i += 2) {
+          bytes[i / 2] = parseInt(clean.slice(i, i + 2), 16);
+        }
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function parseClearKeyPairs(keysStr) {
+        if (!keysStr) return null;
+        const jwkKeys = [];
+        const parts = String(keysStr).split(/[,;\s]+/).filter(Boolean);
+
+        for (const part of parts) {
+          const pair = part.split(":");
+          if (pair.length >= 2) {
+            const kidB64 = hexToBase64Url(pair[0]);
+            const kB64 = hexToBase64Url(pair[1]);
+            if (kidB64 && kB64) {
+              jwkKeys.push({
+                kty: "oct",
+                k: kB64,
+                kid: kidB64
+              });
+            }
+          }
+        }
+
+        if (!jwkKeys.length) return null;
+        return {
+          "org.w3.clearkey": {
+            clearkeys: jwkKeys
+          }
+        };
+      }
+
+      const extracted = extractStreamAndKeys();
+      const streamUrl = extracted.url;
+      const clearKeySpec = parseClearKeyPairs(extracted.keys);
 
       let hls = null;
+      let dashPlayer = null;
       let timerDone = false;
       let loaderHidden = false;
       let hideBarTimeout = null;
       let availableLevels = [];
+      let dashBitrates = [];
       const scaleModes = ["fit", "fill", "zoom"];
       let scaleModeIndex = 0;
+
+      function destroyActivePlayers() {
+        if (hls) {
+          hls.destroy();
+          hls = null;
+        }
+        if (dashPlayer) {
+          try {
+            dashPlayer.reset();
+          } catch (_) {}
+          dashPlayer = null;
+        }
+      }
 
       function positionWatermarkOnVideo() {
         const vw = video.videoWidth || 16;
@@ -626,6 +712,25 @@
       }
 
       function applyQualityLevel(levelIndex, labelText) {
+        if (dashPlayer) {
+          const isAuto = levelIndex === -1;
+          dashPlayer.updateSettings({
+            streaming: {
+              abr: {
+                autoSwitchBitrate: { video: isAuto }
+              }
+            }
+          });
+          if (!isAuto) {
+            dashPlayer.setQualityFor("video", levelIndex);
+          }
+          qualityLabel.textContent = labelText;
+          renderQualityOptions(availableLevels);
+          qualityMenu.classList.remove("open");
+          bumpControlsBar();
+          return;
+        }
+
         if (!hls) return;
         hls.loadLevel = levelIndex;
         hls.currentLevel = levelIndex;
@@ -640,7 +745,16 @@
 
       function renderQualityOptions(levels) {
         const list = Array.isArray(levels) && levels.length > 0 ? levels : availableLevels;
-        const currentLvl = hls ? hls.currentLevel : -1;
+        let currentLvl = -1;
+        if (dashPlayer) {
+          const autoEnabled = dashPlayer.getSettings && dashPlayer.getSettings().streaming
+            ? dashPlayer.getSettings().streaming.abr.autoSwitchBitrate.video
+            : true;
+          currentLvl = autoEnabled ? -1 : dashPlayer.getQualityFor("video");
+        } else if (hls) {
+          currentLvl = hls.currentLevel;
+        }
+
         qualityMenu.innerHTML = "";
 
         const isAuto = currentLvl === -1;
@@ -779,11 +893,8 @@
         return;
       }
 
-      function playDirect(url, isFallbackAfterHlsError) {
-        if (hls) {
-          hls.destroy();
-          hls = null;
-        }
+      function playDirect(url, isFallbackAfterError) {
+        destroyActivePlayers();
         video.src = url;
         video.addEventListener("loadedmetadata", () => {
           hideNote();
@@ -795,8 +906,8 @@
         }, { once: true });
 
         video.addEventListener("error", () => {
-          if (isFallbackAfterHlsError) {
-            showNote("Yeh stream link browser mein CORS ya region/token lock ki wajah se block hai.");
+          if (isFallbackAfterError) {
+            showNote("Yeh stream link browser mein CORS ya region/token/DRM lock ki wajah se block hai.");
           } else {
             showNote("Stream load nahi ho saki (CORS / Link / Region issue).");
           }
@@ -806,14 +917,79 @@
         forceAutoPlay();
       }
 
+      function playDash(url) {
+        if (typeof dashjs === "undefined" || !dashjs.MediaPlayer) {
+          playDirect(url, true);
+          return;
+        }
+
+        destroyActivePlayers();
+        dashPlayer = dashjs.MediaPlayer().create();
+
+        if (clearKeySpec) {
+          dashPlayer.setProtectionData(clearKeySpec);
+        }
+
+        dashPlayer.updateSettings({
+          streaming: {
+            lowLatencyEnabled: true,
+            abr: {
+              autoSwitchBitrate: { video: true }
+            }
+          }
+        });
+
+        dashPlayer.initialize(video, url, true);
+
+        dashPlayer.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, () => {
+          hideNote();
+          positionWatermarkOnVideo();
+          try {
+            dashBitrates = dashPlayer.getBitrateInfoListFor("video") || [];
+            availableLevels = dashBitrates.map((b) => ({
+              height: b.height || 0,
+              bitrate: b.bitrate || 0
+            }));
+            renderQualityOptions(availableLevels);
+          } catch (_) {}
+          if (timerDone) hideLoaderAndPlay();
+        });
+
+        dashPlayer.on(dashjs.MediaPlayer.events.QUALITY_CHANGE_RENDERED, (e) => {
+          if (e && e.mediaType === "video") {
+            const autoEnabled = dashPlayer.getSettings && dashPlayer.getSettings().streaming
+              ? dashPlayer.getSettings().streaming.abr.autoSwitchBitrate.video
+              : true;
+            if (autoEnabled) {
+              qualityLabel.textContent = "Auto";
+            } else if (availableLevels[e.newQuality]) {
+              qualityLabel.textContent = getLevelLabel(availableLevels[e.newQuality]);
+            }
+            renderQualityOptions(availableLevels);
+          }
+        });
+
+        dashPlayer.on(dashjs.MediaPlayer.events.ERROR, (e) => {
+          const errStr = e && e.error ? String(e.error.message || e.error.code || "") : "";
+          if (/MANIFEST|MEDIA_ERR|KEY|DRM|DECRYPT|NETWORK/i.test(errStr) || (e && e.error && (e.error.code === 25 || e.error.code === 27 || e.error.code === 28))) {
+            showNote("DASH stream ya DRM/CORS/token ki wajah se play nahi ho saki.");
+            if (timerDone) hideLoaderAndPlay();
+          }
+        });
+      }
+
       if (!streamUrl) {
         showNote("Link mein ?url= stream URL missing hai.");
         return;
       }
 
+      const looksLikeDash = /\.mpd(\?|$)/i.test(streamUrl) || Boolean(clearKeySpec);
       const looksLikeHls = /\.m3u8(\?|$)/i.test(streamUrl) || /playlist|manifest|master|hls/i.test(streamUrl);
 
-      if (looksLikeHls && Hls.isSupported()) {
+      if (looksLikeDash) {
+        playDash(streamUrl);
+      } else if (looksLikeHls && Hls.isSupported()) {
+        destroyActivePlayers();
         hls = new Hls({
           enableWorker: true,
           lowLatencyMode: true
@@ -864,8 +1040,6 @@
             if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
               playDirect(streamUrl, true);
             } else {
-              hls.destroy();
-              hls = null;
               playDirect(streamUrl, true);
             }
           }
