@@ -570,7 +570,9 @@
       let hls = null;
       let shakaPlayer = null;
       let shakaTracks = [];
-      let shakaManualTrackId = null;
+      let shakaSelectedHeight = null;
+      let shakaSelectedBandwidth = null;
+      let hlsSelectedLevel = -1;
       let timerDone = false;
       let loaderHidden = false;
       let hideBarTimeout = null;
@@ -579,6 +581,16 @@
       let pendingSeekRatio = null;
       const scaleModes = ["fit", "fill", "zoom"];
       let scaleModeIndex = 0;
+
+      function isFullscreenActive() {
+        return Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          stage.matches(":fullscreen") ||
+          stage.matches(":-webkit-full-screen") ||
+          video.webkitDisplayingFullscreen
+        );
+      }
 
       function formatClock(sec) {
         if (!isFinite(sec) || sec < 0) return "0:00";
@@ -729,7 +741,9 @@
           shakaPlayer = null;
         }
         shakaTracks = [];
-        shakaManualTrackId = null;
+        shakaSelectedHeight = null;
+        shakaSelectedBandwidth = null;
+        hlsSelectedLevel = -1;
       }
 
       function positionWatermarkOnVideo() {
@@ -768,8 +782,9 @@
         const scaledW = drawW * scale;
         const scaledH = drawH * scale;
 
+        const verticalFactor = isFullscreenActive() ? 0.72 : 0.785;
         const targetLeft = Math.max(12, scaledLeft + scaledW * 0.032);
-        const targetTop = Math.min(containerH - 22, scaledTop + scaledH * 0.785);
+        const targetTop = Math.min(containerH - 22, scaledTop + scaledH * verticalFactor);
 
         brandWatermark.style.left = Math.round(targetLeft) + "px";
         brandWatermark.style.top = Math.round(targetTop) + "px";
@@ -912,21 +927,33 @@
         hideLoaderAndPlay();
       }, 2000);
 
-      function getLevelLabel(lvl) {
-        if (lvl && lvl.height) return lvl.height + "p";
-        if (lvl && lvl.attrs && lvl.attrs.RESOLUTION) {
+      function getLevelHeight(lvl) {
+        if (!lvl) return 0;
+        if (lvl.height) return Number(lvl.height) || 0;
+        if (lvl.attrs && lvl.attrs.RESOLUTION) {
           const parts = String(lvl.attrs.RESOLUTION).split("x");
-          if (parts[1]) return parseInt(parts[1], 10) + "p";
+          if (parts[1]) return parseInt(parts[1], 10) || 0;
         }
+        return 0;
+      }
+
+      function getLevelLabel(lvl) {
+        const h = getLevelHeight(lvl);
+        if (h > 0) return h + "p";
         if (lvl && lvl.bitrate) return Math.round(lvl.bitrate / 1000) + "kbps";
         return "Stream";
       }
 
       function syncLevels() {
         if (hls && Array.isArray(hls.levels) && hls.levels.length > 0) {
-          availableLevels = hls.levels;
+          availableLevels = hls.levels.map((lvl, rawIdx) => ({
+            rawIdx,
+            height: getLevelHeight(lvl),
+            bitrate: lvl.bitrate || 0,
+            label: getLevelLabel(lvl)
+          }));
         } else if (shakaPlayer && typeof shakaPlayer.getVariantTracks === "function") {
-          const tracks = shakaPlayer.getVariantTracks() || [];
+          const tracks = (shakaPlayer.getVariantTracks() || []).filter((t) => t.type === "variant" || !t.type);
           const seen = new Set();
           const list = [];
           tracks
@@ -941,7 +968,8 @@
                 list.push({
                   id: t.id,
                   height: h,
-                  bitrate: bw
+                  bitrate: bw,
+                  label: h ? h + "p" : (bw ? Math.round(bw / 1000) + "kbps" : "Stream")
                 });
               }
             });
@@ -950,25 +978,66 @@
         }
       }
 
+      function pickShakaTracksForOption(option) {
+        if (!shakaTracks || !shakaTracks.length || !option) return [];
+        if (option.height > 0) {
+          const sameHeight = shakaTracks.filter((t) => (t.height || 0) === option.height);
+          if (sameHeight.length) return sameHeight;
+        }
+        if (option.id != null) {
+          const byId = shakaTracks.filter((t) => t.id === option.id);
+          if (byId.length) return byId;
+        }
+        if (option.bitrate > 0) {
+          const byBw = shakaTracks.filter((t) => (t.bandwidth || 0) === option.bitrate);
+          if (byBw.length) return byBw;
+        }
+        return [];
+      }
+
+      function isShakaOptionActive(option) {
+        if (!shakaPlayer || !option) return false;
+        const abrEnabled = shakaPlayer.getConfiguration && shakaPlayer.getConfiguration().abr
+          ? shakaPlayer.getConfiguration().abr.enabled
+          : true;
+        if (abrEnabled) return false;
+
+        if (shakaSelectedHeight != null && shakaSelectedHeight > 0 && option.height > 0) {
+          return option.height === shakaSelectedHeight;
+        }
+        if (shakaSelectedBandwidth != null && option.bitrate > 0) {
+          return option.bitrate === shakaSelectedBandwidth;
+        }
+
+        const activeTrack = shakaTracks.find((t) => t.active);
+        if (activeTrack) {
+          if (option.height > 0 && activeTrack.height === option.height) return true;
+          if (option.id != null && activeTrack.id === option.id) return true;
+        }
+        return false;
+      }
+
       // Smooth quality switch: avoids hard buffer flush/stop whenever possible
-      function applyQualityLevel(levelIndex, labelText) {
+      function applyQualityLevel(option, labelText) {
         if (shakaPlayer) {
-          if (levelIndex === -1) {
-            shakaManualTrackId = null;
+          if (!option || option.rawIdx === -1) {
+            shakaSelectedHeight = null;
+            shakaSelectedBandwidth = null;
             shakaPlayer.configure({ abr: { enabled: true } });
             qualityLabel.textContent = "Auto";
           } else {
-            const chosen = availableLevels[levelIndex];
-            if (chosen && chosen.id != null) {
-              const matchingTracks = shakaTracks.filter((t) => t.id === chosen.id || (chosen.height && t.height === chosen.height));
+            const matchingTracks = pickShakaTracksForOption(option);
+            if (matchingTracks.length) {
+              shakaSelectedHeight = option.height > 0 ? option.height : null;
+              shakaSelectedBandwidth = option.bitrate || null;
               shakaPlayer.configure({ abr: { enabled: false } });
-              if (matchingTracks.length) {
-                shakaManualTrackId = chosen.id;
-                // clearBuffer = false so already buffered frames keep playing smoothly without pausing
-                shakaPlayer.selectVariantTrack(matchingTracks[0], false, 0);
-              }
+              matchingTracks.forEach((tr) => {
+                try {
+                  shakaPlayer.selectVariantTrack(tr, false, 0);
+                } catch (_) {}
+              });
+              qualityLabel.textContent = labelText;
             }
-            qualityLabel.textContent = labelText;
           }
           renderQualityOptions(availableLevels);
           qualityMenu.classList.remove("open");
@@ -977,17 +1046,20 @@
         }
 
         if (!hls) return;
-        if (levelIndex === -1) {
+        const targetIdx = option ? option.rawIdx : -1;
+        if (targetIdx === -1) {
+          hlsSelectedLevel = -1;
           hls.nextLevel = -1;
           hls.loadLevel = -1;
+          qualityLabel.textContent = "Auto";
         } else {
-          // Use nextLevel first so currently buffered segment plays seamlessly without stopping
+          hlsSelectedLevel = targetIdx;
           if (typeof hls.nextLevel !== "undefined") {
-            hls.nextLevel = levelIndex;
+            hls.nextLevel = targetIdx;
           }
-          hls.loadLevel = levelIndex;
+          hls.loadLevel = targetIdx;
+          qualityLabel.textContent = labelText;
         }
-        qualityLabel.textContent = labelText;
         renderQualityOptions(availableLevels);
         qualityMenu.classList.remove("open");
         bumpControlsBar();
@@ -995,52 +1067,62 @@
 
       function renderQualityOptions(levels) {
         const list = Array.isArray(levels) && levels.length > 0 ? levels : availableLevels;
-        let currentLvl = -1;
+        let isAuto = true;
+
         if (shakaPlayer) {
           const abrEnabled = shakaPlayer.getConfiguration && shakaPlayer.getConfiguration().abr
             ? shakaPlayer.getConfiguration().abr.enabled
             : true;
-          if (!abrEnabled && shakaManualTrackId != null) {
-            const idx = list.findIndex((item) => item.id === shakaManualTrackId);
-            if (idx !== -1) currentLvl = idx;
-          }
+          isAuto = abrEnabled || (shakaSelectedHeight == null && shakaSelectedBandwidth == null);
         } else if (hls) {
-          currentLvl = (typeof hls.nextLevel !== "undefined" && hls.nextLevel !== -1)
-            ? hls.nextLevel
-            : hls.currentLevel;
+          const activeHlsLvl = hlsSelectedLevel !== -1
+            ? hlsSelectedLevel
+            : ((typeof hls.nextLevel !== "undefined" && hls.nextLevel !== -1) ? hls.nextLevel : hls.currentLevel);
+          isAuto = activeHlsLvl === -1;
         }
 
         qualityMenu.innerHTML = "";
 
-        const isAuto = currentLvl === -1;
         const autoBtn = document.createElement("button");
         autoBtn.type = "button";
         autoBtn.className = "q-item" + (isAuto ? " active" : "");
         autoBtn.innerHTML = "<span>Auto</span><span>" + (isAuto ? "✓" : "") + "</span>";
         autoBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          applyQualityLevel(-1, "Auto");
+          applyQualityLevel({ rawIdx: -1 }, "Auto");
         });
         qualityMenu.appendChild(autoBtn);
 
         const mapped = list
           .map((lvl, idx) => ({
-            height: lvl.height || (lvl.attrs && lvl.attrs.RESOLUTION ? parseInt(String(lvl.attrs.RESOLUTION).split("x")[1], 10) || 0 : 0),
+            id: lvl.id,
+            rawIdx: typeof lvl.rawIdx === "number" ? lvl.rawIdx : idx,
+            height: getLevelHeight(lvl),
             bitrate: lvl.bitrate || 0,
-            label: getLevelLabel(lvl),
-            idx
+            label: lvl.label || getLevelLabel(lvl)
           }))
           .sort((a, b) => (b.height || b.bitrate) - (a.height || a.bitrate));
 
         mapped.forEach((item) => {
-          const active = currentLvl === item.idx;
+          let active = false;
+          if (!isAuto) {
+            if (shakaPlayer) {
+              active = isShakaOptionActive(item);
+            } else if (hls) {
+              const activeHlsLvl = hlsSelectedLevel !== -1
+                ? hlsSelectedLevel
+                : ((typeof hls.nextLevel !== "undefined" && hls.nextLevel !== -1) ? hls.nextLevel : hls.currentLevel);
+              active = activeHlsLvl === item.rawIdx;
+            }
+          }
+
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "q-item" + (active ? " active" : "");
           btn.innerHTML = "<span>" + item.label + "</span><span>" + (active ? "✓" : "") + "</span>";
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            applyQualityLevel(item.idx, item.label);
+            applyQualityLevel(item, item.label);
           });
           qualityMenu.appendChild(btn);
         });
@@ -1083,11 +1165,7 @@
 
       // Fullscreen + Landscape Lock
       async function toggleFullscreen() {
-        const isFs = Boolean(
-          document.fullscreenElement ||
-          document.webkitFullscreenElement ||
-          video.webkitDisplayingFullscreen
-        );
+        const isFs = isFullscreenActive();
 
         if (isFs) {
           if (document.exitFullscreen) {
@@ -1267,21 +1345,22 @@
         hls.loadSource(streamUrl);
         hls.attachMedia(video);
 
-        hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
           hideNote();
-          availableLevels = (data && data.levels && data.levels.length) ? data.levels : (hls.levels || []);
+          syncLevels();
           renderQualityOptions(availableLevels);
           updateSeekBar();
-          if (hls.currentLevel === -1) {
+          if (hlsSelectedLevel === -1 && hls.currentLevel === -1) {
             qualityLabel.textContent = "Auto";
-          } else if (availableLevels[hls.currentLevel]) {
-            qualityLabel.textContent = getLevelLabel(availableLevels[hls.currentLevel]);
+          } else {
+            const lvlObj = availableLevels.find((l) => l.rawIdx === (hlsSelectedLevel !== -1 ? hlsSelectedLevel : hls.currentLevel));
+            if (lvlObj) qualityLabel.textContent = lvlObj.label;
           }
           if (timerDone) hideLoaderAndPlay();
         });
 
-        hls.on(Hls.Events.LEVELS_UPDATED, (_, data) => {
-          availableLevels = (data && data.levels && data.levels.length) ? data.levels : (hls.levels || []);
+        hls.on(Hls.Events.LEVELS_UPDATED, () => {
+          syncLevels();
           renderQualityOptions(availableLevels);
         });
 
@@ -1295,12 +1374,12 @@
 
         hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
           syncLevels();
-          if (hls.currentLevel === -1) {
+          if (hlsSelectedLevel === -1 && hls.currentLevel === -1) {
             qualityLabel.textContent = "Auto";
-          } else {
-            const lvl = availableLevels[data.level] || (hls.levels && hls.levels[data.level]);
+          } else if (hlsSelectedLevel === -1) {
+            const lvl = availableLevels.find((l) => l.rawIdx === data.level);
             if (lvl) {
-              qualityLabel.textContent = getLevelLabel(lvl);
+              qualityLabel.textContent = lvl.label;
             }
           }
           renderQualityOptions(availableLevels);
