@@ -78,93 +78,6 @@
       max-height: 100vh !important;
     }
 
-    /* Top-right blinking green dot + LIVE badge */
-    .live-top-badge {
-      position: fixed;
-      right: 14px;
-      top: 14px;
-      z-index: 32;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(10, 15, 25, 0.72);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      backdrop-filter: blur(6px);
-      font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #ffffff;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-      animation: liveDotBlink 1.1s ease-in-out infinite;
-    }
-
-    @keyframes liveDotBlink {
-      0%, 100% {
-        opacity: 1;
-        transform: scale(1);
-      }
-      50% {
-        opacity: 0.25;
-        transform: scale(0.75);
-      }
-    }
-
-    .player-stage:fullscreen .live-top-badge,
-    .player-stage:-webkit-full-screen .live-top-badge {
-      position: fixed;
-      z-index: 2147483646;
-    }
-
-    /* Double-tap (-10s / +10s) indicator */
-    .double-tap-indicator {
-      position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 36;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      pointer-events: none;
-      user-select: none;
-      opacity: 0;
-      transition: opacity 0.18s ease;
-      backdrop-filter: blur(8px);
-    }
-
-    .double-tap-indicator.left {
-      left: 14%;
-    }
-
-    .double-tap-indicator.right {
-      right: 14%;
-    }
-
-    .double-tap-indicator.show {
-      opacity: 1;
-    }
-
-    .player-stage:fullscreen .double-tap-indicator,
-    .player-stage:-webkit-full-screen .double-tap-indicator {
-      z-index: 2147483646;
-    }
-
     /* Light text over video frame just above ADKR score area (no border/circle/shadow) */
     .brand-watermark {
       position: fixed;
@@ -351,20 +264,8 @@
       width: 100%;
       height: 3px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.28);
       overflow: visible;
-    }
-
-    .seek-buffer {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0%;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.48);
-      pointer-events: none;
-      transition: width 0.2s linear;
     }
 
     .seek-fill {
@@ -376,7 +277,6 @@
       border-radius: 999px;
       background: #ffffff;
       pointer-events: none;
-      z-index: 1;
     }
 
     .seek-thumb {
@@ -390,7 +290,6 @@
       transform: translate(-50%, -50%);
       box-shadow: 0 0 6px rgba(0, 0, 0, 0.65);
       pointer-events: none;
-      z-index: 2;
       transition: transform 0.12s ease;
     }
 
@@ -406,34 +305,6 @@
       white-space: nowrap;
       letter-spacing: 0.02em;
       user-select: none;
-    }
-
-    .go-live-btn {
-      padding: 2px 8px;
-      height: 22px;
-      border-radius: 999px;
-      border: 1px solid rgba(74, 222, 128, 0.45);
-      background: rgba(22, 163, 74, 0.24);
-      color: #4ade80;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      display: none;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .go-live-btn.visible {
-      display: inline-flex;
-    }
-
-    .go-live-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #4ade80;
     }
 
     .controls-row {
@@ -564,13 +435,7 @@
   </div>
 
   <div class="player-stage" id="stage">
-    <div class="live-top-badge" id="liveTopBadge">
-      <span class="live-dot"></span>
-      <span>LIVE</span>
-    </div>
     <div class="brand-watermark" id="brandWatermark">CricketLIVE! Official</div>
-    <div class="double-tap-indicator left" id="dtLeft">-10s</div>
-    <div class="double-tap-indicator right" id="dtRight">+10s</div>
     <div id="statusNote"></div>
     <video id="video" class="mode-fit" autoplay playsinline webkit-playsinline></video>
 
@@ -580,15 +445,10 @@
       <div class="seek-row" id="seekRow">
         <div class="seek-track-wrap" id="seekWrap" role="slider" aria-label="Seek video">
           <div class="seek-track">
-            <div class="seek-buffer" id="seekBuffer"></div>
             <div class="seek-fill" id="seekFill"></div>
             <div class="seek-thumb" id="seekThumb"></div>
           </div>
         </div>
-        <button id="goLiveBtn" class="go-live-btn" type="button" title="Jump to Live">
-          <span class="go-live-dot"></span>
-          <span>Live</span>
-        </button>
         <span class="seek-time" id="seekTime">Live</span>
       </div>
 
@@ -619,15 +479,11 @@
       const stage = document.getElementById("stage");
       const loader = document.getElementById("loader");
       const brandWatermark = document.getElementById("brandWatermark");
-      const dtLeft = document.getElementById("dtLeft");
-      const dtRight = document.getElementById("dtRight");
       const statusNote = document.getElementById("statusNote");
       const bottomBar = document.getElementById("bottomBar");
       const seekWrap = document.getElementById("seekWrap");
-      const seekBuffer = document.getElementById("seekBuffer");
       const seekFill = document.getElementById("seekFill");
       const seekThumb = document.getElementById("seekThumb");
-      const goLiveBtn = document.getElementById("goLiveBtn");
       const seekTime = document.getElementById("seekTime");
       const playPauseBtn = document.getElementById("playPauseBtn");
       const muteBtn = document.getElementById("muteBtn");
@@ -720,11 +576,6 @@
       let timerDone = false;
       let loaderHidden = false;
       let hideBarTimeout = null;
-      let singleTapTimeout = null;
-      let lastTapTime = 0;
-      let lastTapSide = null;
-      let dtLeftTimer = null;
-      let dtRightTimer = null;
       let availableLevels = [];
       let isScrubbing = false;
       let pendingSeekRatio = null;
@@ -787,27 +638,6 @@
         return { start, end, duration: Math.max(0, end - start), isLive };
       }
 
-      function getBufferedRatio(start, end, duration) {
-        if (duration <= 0.1 || !video.buffered || video.buffered.length === 0) {
-          return 1;
-        }
-        const cur = video.currentTime || start;
-        let bufEnd = cur;
-
-        for (let i = 0; i < video.buffered.length; i++) {
-          const bStart = video.buffered.start(i);
-          const bEnd = video.buffered.end(i);
-          if (cur >= bStart - 1 && cur <= bEnd + 1) {
-            bufEnd = Math.max(bufEnd, bEnd);
-          } else if (bEnd > bufEnd && bStart <= end) {
-            bufEnd = Math.max(bufEnd, bEnd);
-          }
-        }
-
-        bufEnd = Math.max(start, Math.min(end, bufEnd));
-        return Math.max(0, Math.min(1, (bufEnd - start) / duration));
-      }
-
       function setSeekVisual(ratio) {
         const clamped = Math.max(0, Math.min(1, ratio));
         const pct = (clamped * 100).toFixed(2) + "%";
@@ -816,19 +646,15 @@
       }
 
       function updateSeekBar() {
-        const { start, end, duration, isLive } = getSeekBounds();
-        const bufRatio = getBufferedRatio(start, end, duration);
-        seekBuffer.style.width = (bufRatio * 100).toFixed(2) + "%";
-
         if (isScrubbing && pendingSeekRatio != null) {
           setSeekVisual(pendingSeekRatio);
           return;
         }
 
+        const { start, end, duration, isLive } = getSeekBounds();
         if (duration <= 0.1) {
           setSeekVisual(1);
           seekTime.textContent = isLive ? "Live" : "0:00";
-          goLiveBtn.classList.remove("visible");
           return;
         }
 
@@ -838,12 +664,9 @@
 
         if (isLive) {
           const behind = Math.max(0, Math.round(end - cur));
-          const isBehind = behind > 4;
-          seekTime.textContent = isBehind ? "-" + formatClock(behind) : "Live";
-          goLiveBtn.classList.toggle("visible", isBehind);
+          seekTime.textContent = behind <= 3 ? "Live" : "-" + formatClock(behind);
         } else {
           seekTime.textContent = formatClock(cur - start) + " / " + formatClock(duration);
-          goLiveBtn.classList.remove("visible");
         }
       }
 
@@ -861,64 +684,6 @@
             video.currentTime = targetTime;
           }
         } catch (_) {}
-      }
-
-      function seekBySeconds(deltaSec) {
-        const { start, end, duration, isLive } = getSeekBounds();
-        const cur = video.currentTime || start;
-        if (duration > 0.1) {
-          const maxTarget = isLive ? Math.max(start, end - 0.5) : end;
-          const nextTime = Math.max(start, Math.min(maxTarget, cur + deltaSec));
-          try {
-            video.currentTime = nextTime;
-          } catch (_) {}
-        } else if (isFinite(video.duration) && video.duration > 0) {
-          try {
-            video.currentTime = Math.max(0, Math.min(video.duration, cur + deltaSec));
-          } catch (_) {}
-        }
-        updateSeekBar();
-      }
-
-      function jumpToLive() {
-        const { end, duration } = getSeekBounds();
-        if (duration <= 0.1) return;
-        try {
-          video.currentTime = Math.max(0, end - 0.5);
-        } catch (_) {}
-        updateSeekBar();
-        bumpControlsBar();
-      }
-
-      goLiveBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        jumpToLive();
-      });
-
-      function showDoubleTapIndicator(side, text) {
-        const el = side === "left" ? dtLeft : dtRight;
-        const timer = side === "left" ? dtLeftTimer : dtRightTimer;
-        el.textContent = text;
-        el.classList.add("show");
-        clearTimeout(timer);
-        const nextTimer = setTimeout(() => {
-          el.classList.remove("show");
-        }, 550);
-        if (side === "left") dtLeftTimer = nextTimer;
-        else dtRightTimer = nextTimer;
-      }
-
-      function handleDoubleTapSeek(clientX) {
-        const w = window.innerWidth || document.documentElement.clientWidth || 1;
-        const isLeft = clientX < w * 0.45;
-        if (isLeft) {
-          seekBySeconds(-10);
-          showDoubleTapIndicator("left", "-10s");
-        } else {
-          seekBySeconds(10);
-          showDoubleTapIndicator("right", "+10s");
-        }
-        bumpControlsBar();
       }
 
       function ratioFromClientX(clientX) {
@@ -1071,37 +836,17 @@
         showControlsWithAutoHide();
       }
 
-      function toggleControlsVisibility() {
-        if (qualityMenu.classList.contains("open")) {
-          qualityMenu.classList.remove("open");
-          showControlsWithAutoHide();
-          return;
-        }
-        if (!bottomBar.classList.contains("hidden-bar")) {
-          hideControlsNow();
-        } else {
-          showControlsWithAutoHide();
-        }
-      }
-
       stage.addEventListener("click", (e) => {
         if (e.target === video || e.target === stage) {
-          const now = Date.now();
-          const w = window.innerWidth || document.documentElement.clientWidth || 1;
-          const side = e.clientX < w * 0.45 ? "left" : "right";
-
-          if (now - lastTapTime < 320 && lastTapSide === side) {
-            clearTimeout(singleTapTimeout);
-            lastTapTime = 0;
-            lastTapSide = null;
-            handleDoubleTapSeek(e.clientX);
+          if (qualityMenu.classList.contains("open")) {
+            qualityMenu.classList.remove("open");
+            showControlsWithAutoHide();
+            return;
+          }
+          if (!bottomBar.classList.contains("hidden-bar")) {
+            hideControlsNow();
           } else {
-            lastTapTime = now;
-            lastTapSide = side;
-            clearTimeout(singleTapTimeout);
-            singleTapTimeout = setTimeout(() => {
-              toggleControlsVisibility();
-            }, 240);
+            showControlsWithAutoHide();
           }
         }
       });
