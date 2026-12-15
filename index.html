@@ -418,7 +418,7 @@
   <div class="player-stage" id="stage">
     <div class="brand-watermark" id="brandWatermark">CricketLIVE! Official</div>
     <div id="statusNote"></div>
-    <video id="video" class="mode-fit" autoplay playsinline webkit-playsinline></video>
+    <video id="video" class="mode-fit" autoplay playsinline webkit-playsinline preload="auto"></video>
 
     <div id="qualityMenu" role="menu"></div>
 
@@ -471,9 +471,15 @@
       const pipBtn = document.getElementById("pipBtn");
       const fsBtn = document.getElementById("fsBtn");
 
+      let userMutedManually = false;
+
+      function setSoundState(shouldBeMuted) {
+        video.muted = Boolean(shouldBeMuted);
+        muteBtn.textContent = video.muted ? "🔇" : "🔊";
+      }
+
       // Sound ON by default
-      video.muted = false;
-      muteBtn.textContent = "🔊";
+      setSoundState(false);
 
       function isIframeAllowed() {
         return true;
@@ -549,6 +555,7 @@
       let shakaTracks = [];
       let shakaManualTrackId = null;
       let timerDone = false;
+      let streamReady = false;
       let loaderHidden = false;
       let hideBarTimeout = null;
       let availableLevels = [];
@@ -819,6 +826,9 @@
       playPauseBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         if (video.paused) {
+          if (!userMutedManually) {
+            setSoundState(false);
+          }
           video.play().catch(() => {});
         } else {
           video.pause();
@@ -828,23 +838,34 @@
 
       muteBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        video.muted = !video.muted;
-        muteBtn.textContent = video.muted ? "🔇" : "🔊";
+        const nextMuted = !video.muted;
+        userMutedManually = nextMuted;
+        setSoundState(nextMuted);
         bumpControlsBar();
       });
 
-      async function forceAutoPlay() {
-        video.muted = false;
-        muteBtn.textContent = "🔊";
+      async function startWithSoundOn() {
+        if (!userMutedManually) {
+          setSoundState(false);
+        }
         try {
           await video.play();
           muteBtn.textContent = video.muted ? "🔇" : "🔊";
+          return true;
         } catch (_) {
-          video.muted = true;
-          muteBtn.textContent = "🔇";
-          try {
-            await video.play();
-          } catch (__) {}
+          if (!userMutedManually) {
+            // Browser blocked unmuted autoplay before gesture: keep icon ready and unmute on first interaction
+            setSoundState(false);
+            const unlockSoundOnGesture = () => {
+              if (!userMutedManually) {
+                setSoundState(false);
+                video.play().catch(() => {});
+              }
+            };
+            document.addEventListener("pointerdown", unlockSoundOnGesture, { once: true, capture: true });
+            document.addEventListener("keydown", unlockSoundOnGesture, { once: true, capture: true });
+          }
+          return false;
         }
       }
 
@@ -853,11 +874,18 @@
         loaderHidden = true;
         loader.classList.add("hide");
         positionWatermarkOnVideo();
-        forceAutoPlay();
+        startWithSoundOn();
         bumpControlsBar();
         setTimeout(() => {
           loader.style.display = "none";
         }, 360);
+      }
+
+      function markStreamReadyAndMaybeStart() {
+        streamReady = true;
+        if (timerDone) {
+          hideLoaderAndPlay();
+        }
       }
 
       setTimeout(() => {
@@ -1091,13 +1119,14 @@
       function playDirect(url, isFallbackAfterError) {
         destroyActivePlayers();
         video.src = url;
+        video.load();
         video.addEventListener("loadedmetadata", () => {
           hideNote();
           positionWatermarkOnVideo();
           if (video.videoHeight && (!hls || availableLevels.length <= 1)) {
             qualityLabel.textContent = video.videoHeight + "p";
           }
-          if (timerDone) hideLoaderAndPlay();
+          markStreamReadyAndMaybeStart();
         }, { once: true });
 
         video.addEventListener("error", () => {
@@ -1106,10 +1135,12 @@
           } else {
             showNote("Stream load nahi ho saki (CORS / Link / Region issue).");
           }
-          if (timerDone) hideLoaderAndPlay();
+          markStreamReadyAndMaybeStart();
         }, { once: true });
 
-        forceAutoPlay();
+        if (!userMutedManually) {
+          setSoundState(false);
+        }
       }
 
       async function playShaka(url) {
@@ -1169,7 +1200,7 @@
           const err = ev && ev.detail ? ev.detail : null;
           const detailMsg = err ? ` (${err.category}:${err.code})` : "";
           showNote("Stream ya DRM/CORS/token ki wajah se play nahi ho saki" + detailMsg + ".");
-          if (timerDone) hideLoaderAndPlay();
+          markStreamReadyAndMaybeStart();
         });
 
         try {
@@ -1178,11 +1209,14 @@
           syncLevels();
           renderQualityOptions(availableLevels);
           positionWatermarkOnVideo();
-          if (timerDone) hideLoaderAndPlay();
+          if (!userMutedManually) {
+            setSoundState(false);
+          }
+          markStreamReadyAndMaybeStart();
         } catch (err) {
           const detailMsg = err && err.code ? ` (${err.category}:${err.code})` : "";
           showNote("Stream ya DRM/CORS/token ki wajah se play nahi ho saki" + detailMsg + ".");
-          if (timerDone) hideLoaderAndPlay();
+          markStreamReadyAndMaybeStart();
         }
       }
 
@@ -1221,7 +1255,10 @@
           } else if (availableLevels[hls.currentLevel]) {
             qualityLabel.textContent = getLevelLabel(availableLevels[hls.currentLevel]);
           }
-          if (timerDone) hideLoaderAndPlay();
+          if (!userMutedManually) {
+            setSoundState(false);
+          }
+          markStreamReadyAndMaybeStart();
         });
 
         hls.on(Hls.Events.LEVELS_UPDATED, (_, data) => {
